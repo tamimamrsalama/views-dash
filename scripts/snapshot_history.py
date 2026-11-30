@@ -35,6 +35,9 @@ point = {"t": now, "tiktok": tt, "youtube": yt, "facebook": fb, "total": tt + yt
 tf, ys = field("tiktok.json", "followers"), field("youtube.json", "subscribers")
 if tf is not None:
     point["tiktok_followers"] = tf
+ff = field("facebook.json", "followers")
+if ff is not None:
+    point["facebook_followers"] = ff
 if ys is not None:
     point["youtube_subscribers"] = ys
 

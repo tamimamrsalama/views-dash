@@ -569,7 +569,8 @@
   /* ---- v2 upgrades: followers growth, ranking, comparison, milestones, projection ---- */
   var MILESTONES = [1000, 5000, 10000, 50000, 100000];
   var GOALS = [{ id: "tiktok", key: "tiktok_followers", goal: 100000, label: "متابعين تيك توك" },
-               { id: "youtube", key: "youtube_subscribers", goal: 100000, label: "مشتركين يوتيوب" }];
+               { id: "youtube", key: "youtube_subscribers", goal: 100000, label: "مشتركين يوتيوب" },
+               { id: "facebook", key: "facebook_followers", goal: 100000, label: "متابعين فيسبوك" }];
 
   function allVids() {
     var out = [];
@@ -1003,7 +1004,7 @@
       var elapsedDays = (r.last.t - r.base.t) / 86400000;
       var cfg = extra.goals && extra.goals.weekly_followers && extra.goals.weekly_followers[g.id];
       card.appendChild(el("h3", null, g.label + " (دلوقتي " + n(r.last.v) + ")"));
-      card.appendChild(el("p", "a-goal-l", "+" + n(Math.max(0, r.gain)) + " من أول قراءة في الأسبوع" + (cfg ? " من هدف " + n(cfg) : "")));
+      card.appendChild(el("p", "a-goal-l", "+" + n(Math.max(0, r.gain)) + " من أول قراءة في الأسبوع" + (cfg ? " من هدف " + n(cfg) + (extra.goals && extra.goals.auto ? " (متحدد تلقائي من معدل النمو الحالي)" : "") : "")));
       if (cfg) {
         var bar = el("span", "a-cmp-bar a-goalbar"); var f = document.createElement("i");
         f.style.width = Math.max(2, Math.min(100, Math.round(r.gain / cfg * 100))) + "%"; f.style.background = PLATFORMS.filter(function (p) { return p.id === g.id; })[0].color; bar.appendChild(f);
@@ -1100,14 +1101,16 @@
     card.appendChild(el("h2", null, "آخر تعليقات تيك توك"));
     var c = extra.comments;
     if (!c || !c.items || !c.items.length) {
-      card.appendChild(el("p", "a-note", "لسه التعليقات مش متغذّية. لما تتسجّل هتظهر هنا (من غير أسماء أصحابها لأن الصفحة عامة) مع علامة اتردّ عليه ولا لأ."));
+      card.appendChild(el("p", "a-note", "لسه التعليقات مش متغذّية. لما تتسجّل هتظهر هنا بأسماء أصحابها مع علامة اتردّ عليه ولا لأ."));
       main.appendChild(card); return;
     }
     var replied = c.items.filter(function (i) { return i.replied; }).length;
     card.appendChild(el("p", "a-tip-line", "اتردّ على " + replied + " من " + c.items.length));
     c.items.slice(0, 12).forEach(function (i) {
       var d = el("div", "a-tip"); d.appendChild(el("span", "a-tip-dot"));
-      var b = el("span", null); b.textContent = "«" + (i.text || "") + "» ";
+      var b = el("span", null);
+      if (i.user) b.appendChild(el("b", null, i.user + ": "));
+      b.appendChild(document.createTextNode("«" + (i.text || "") + "» "));
       if (i.video) b.appendChild(el("small", null, " على: " + i.video + " "));
       b.appendChild(el("span", "a-tag", i.replied ? "اتردّ" : "لسه"));
       if (i.replied && i.reply) { b.appendChild(document.createElement("br")); b.appendChild(el("small", null, "الرد: " + i.reply)); }
