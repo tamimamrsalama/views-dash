@@ -6,7 +6,9 @@
     { id: "youtube", name: "يوتيوب", handle: "@khareg.elnamat", color: "#d93025", note: "الأرقام من يوتيوب الرسمي وممكن تتأخر ساعات أحيانا." },
     { id: "facebook", name: "فيسبوك", handle: "يوم عادى", color: "#1a73e8", note: "من Business Suite، بيتحدث كل ساعة." }
   ];
-  var REFRESH_MS = 5 * 60 * 1000;
+  var REFRESH_MS = 30 * 1000;
+  var backfill = null;
+  var prevVals = {};
   var data = { tiktok: null, youtube: null, facebook: null };
   var history = null;
   var lastLoad = null;
@@ -412,7 +414,7 @@
 
     var hero = el("section", "a-hero");
     hero.appendChild(el("p", "a-hero-l", "إجمالي المشاهدات"));
-    hero.appendChild(el("p", "a-hero-n", n(total)));
+    var hn = el("p", "a-hero-n", n(total)); hn.setAttribute("data-live", "total"); hn.setAttribute("data-val", total); hero.appendChild(hn);
     hero.appendChild(el("p", "a-hero-s", allVideos + " فيديو · " + plats.length + " منصات"));
     var share = el("div", "a-share");
     share.setAttribute("aria-hidden", "true");
@@ -430,7 +432,7 @@
       var t = el("a", "a-tile");
       t.href = "#/" + p.id;
       t.appendChild(iconSpan(p.id, "a-tile-ic"));
-      t.appendChild(el("span", "a-tile-n", data[p.id] ? n(sum(data[p.id])) : "—"));
+      var tn = el("span", "a-tile-n", data[p.id] ? n(sum(data[p.id])) : "—"); if (data[p.id]) { tn.setAttribute("data-live", p.id); tn.setAttribute("data-val", sum(data[p.id])); } t.appendChild(tn);
       t.appendChild(el("span", "a-tile-l", p.name));
       var sharePct = data[p.id] && total ? Math.round((sum(data[p.id]) / total) * 100) + "% · " : "";
       t.appendChild(el("span", "a-tile-s", data[p.id] ? sharePct + data[p.id].videos.length + " فيديو" : "لسه بيحمّل"));
@@ -521,7 +523,7 @@
     ic.innerHTML = ICONS[p.id];
     hero.appendChild(ic);
     hero.appendChild(el("p", "a-hero-l", p.name + " · ⁦" + p.handle + "⁩"));
-    hero.appendChild(el("p", "a-hero-n", n(s)));
+    var hn2 = el("p", "a-hero-n", n(s)); hn2.setAttribute("data-live", "p-" + p.id); hn2.setAttribute("data-val", s); hero.appendChild(hn2);
     hero.appendChild(el("p", "a-hero-s", "مشاهدة"));
     main.appendChild(hero);
 
@@ -571,6 +573,52 @@
     var out = [];
     loaded().forEach(function (p) { data[p.id].videos.forEach(function (v) { out.push({ v: v, p: p }); }); });
     return out;
+  }
+
+  /* ---- live feel: count animation, arrows, ticking "updated" ---- */
+  function applyLive() {
+    document.querySelectorAll("[data-live]").forEach(function (e) {
+      var k = e.getAttribute("data-live"), v = Number(e.getAttribute("data-val"));
+      var old = prevVals[k];
+      prevVals[k] = v;
+      if (old === undefined || old === v) return;
+      var diff = v - old, t0 = performance.now(), dur = 1000;
+      var arrow = el("span", "a-arrow " + (diff > 0 ? "up" : "down"), (diff > 0 ? "▲ +" : "▼ ") + n(diff));
+      e.appendChild(arrow);
+      e.classList.add(diff > 0 ? "flash-up" : "flash-down");
+      var textNode = e.firstChild;
+      (function step(now) {
+        var f = Math.min(1, (now - t0) / dur);
+        textNode.nodeValue = n(Math.round(old + diff * f));
+        if (f < 1) requestAnimationFrame(step);
+      })(t0);
+      setTimeout(function () { e.classList.remove("flash-up", "flash-down"); }, 1500);
+      setTimeout(function () { if (arrow.parentNode) arrow.parentNode.removeChild(arrow); }, 8000);
+    });
+  }
+  function tickSub() {
+    var sub = document.getElementById("head-sub");
+    if (!sub || !lastLoad) return;
+    var s = Math.max(0, Math.round((Date.now() - lastLoad.getTime()) / 1000));
+    sub.innerHTML = '<i class="a-live"></i>مباشر · اتحدّث من ' + s + ' ثانية';
+  }
+  function cumulativeCard(main) {
+    var all = allVids();
+    if (!all.length) return;
+    var days = {};
+    all.forEach(function (x) {
+      var d = new Date(x.v.published); var k = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+      days[k] = days[k] || { day: d.getDate(), views: 0, k: k };
+      days[k].views += x.v.views || 0;
+    });
+    var arr = Object.keys(days).map(function (k) { return days[k]; }).sort(function (a, b) { return a.k - b.k; });
+    var run = 0;
+    var cum = arr.map(function (d) { run += d.views; return { day: d.day, views: run }; });
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "من أول يوم: تراكم المشاهدات (تقدير)"));
+    card.appendChild(columns(cum, "#0f766e"));
+    card.appendChild(el("p", "a-note", "تقدير مش قراءة حقيقية: بنحسب مشاهدات كل فيديو الحالية على يوم نشره، فالأرقام القديمة أقل من اللي كانت وقتها فعلا لو الفيديو لسه بياخد مشاهدات. بدأ الحساب " + fmtDate(all.map(function (x) { return x.v.published; }).sort()[0]) + ". السجل الحقيقي دقيقة بدقيقة بدأ ٣٠ نوفمبر."));
+    main.appendChild(card);
   }
 
   function milestoneCard(main) {
@@ -668,7 +716,9 @@
 
   function followerDaily(key) {
     var byDay = {};
-    histPoints().forEach(function (p) {
+    var bfk = { tiktok_followers: "tiktok", youtube_subscribers: "youtube" }[key];
+    var extra = ((backfill && backfill.followers && backfill.followers[bfk]) || []).map(function (b) { var o = { t: b.t }; o[key] = b.v; return o; });
+    extra.concat(histPoints()).forEach(function (p) {
       if (p[key] === undefined) return;
       var d = new Date(p.t);
       var k = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
@@ -700,7 +750,11 @@
     card.appendChild(el("h2", null, "إمتى توصل هدفك؟ (توقّع)"));
     GOALS.forEach(function (g) {
       var pts = histPoints().filter(function (p) { return p[g.key] !== undefined; });
+      var bf = (backfill && backfill.followers && backfill.followers[g.id]) || [];
+      var bp = bf.map(function (b) { var o = { t: b.t }; o[g.key] = b.v; return o; });
       var cur = data[g.id] ? (data[g.id].followers || data[g.id].subscribers || 0) : 0;
+      if (cur && data[g.id] && data[g.id].updated) { var co = { t: data[g.id].updated }; co[g.key] = cur; pts = pts.concat([co]); }
+      pts = bp.concat(pts).sort(function (x, y) { return new Date(x.t) - new Date(y.t); });
       var line = el("div", "a-tip"); line.appendChild(el("span", "a-tip-dot"));
       var b = el("span", null);
       var msg = g.label + ": " + n(cur) + " من " + n(g.goal) + " (" + (cur / g.goal * 100).toFixed(2) + "%). ";
@@ -709,7 +763,8 @@
         var hrs = (new Date(pts[pts.length - 1].t) - new Date(pts[0].t)) / 3600000;
         if (hrs >= 6) rate = (pts[pts.length - 1][g.key] - pts[0][g.key]) / hrs * 24;
       }
-      if (rate === null) msg += "محتاجين ٦ ساعات تسجيل على الأقل عشان نحسب معدل النمو.";
+      if (rate === null) msg += "محتاجين ٦ ساعات تسجيل على الأقل عشان نحسب معدل النمو (لسه ما فيش قراءات أقدم).";
+      else if (bp.length) msg += "(معدل من " + bp.length + " قراءة قديمة حقيقية + السجل الحالي) ";
       else if (rate <= 0) msg += "المعدل الحالي صفر، مفيش توقّع لسه.";
       else {
         var days = (g.goal - cur) / rate;
@@ -772,6 +827,7 @@
     });
     main.appendChild(topCard);
 
+    cumulativeCard(main);
     rankingCard(main);
 
     // ---- timing analysis ----
@@ -917,8 +973,7 @@
       if (p) platformScreen(main, p);
       else { location.hash = "#/"; return; }
     }
-    var sub = document.getElementById("head-sub");
-    if (lastLoad) sub.textContent = "حدّثت الأرقام " + ago(lastLoad.toISOString());
+    tickSub();
     if (failed.length) {
       main.insertBefore(el("p", "a-err", "مش قادر أجيب: " + failed.join("، ")), main.firstChild);
     }
@@ -938,9 +993,18 @@
         .then(function (j) { history = j; })
         .catch(function () { history = null; })
     );
+    jobs.push(
+      fetch("data/backfill.json?ts=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("b"); return r.json(); })
+        .then(function (j) { backfill = j; })
+        .catch(function () {})
+    );
     return Promise.all(jobs).then(function () {
       lastLoad = new Date();
+      var sy = window.scrollY, st = document.getElementById("main").scrollTop;
       render();
+      window.scrollTo(0, sy); document.getElementById("main").scrollTop = st;
+      applyLive();
     });
   }
 
@@ -955,7 +1019,7 @@
   window.addEventListener("hashchange", render);
   load();
   setInterval(load, REFRESH_MS);
-  setInterval(render, 60000);
+  setInterval(tickSub, 1000);
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(function () {});
