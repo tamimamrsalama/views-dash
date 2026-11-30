@@ -1175,6 +1175,40 @@
     main.appendChild(card);
   }
 
+  /* ---- engagement (uses likes/comments/shares/saves when a worker supplies them) ---- */
+  function eng(v) {
+    var f = ["likes", "comments", "shares", "saves"], tot = 0, has = false;
+    f.forEach(function (k) { if (v[k] !== undefined && v[k] !== null) { has = true; tot += v[k]; } });
+    return has ? tot : null;
+  }
+  function engagementCard(main) {
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "التفاعل (إعجاب + تعليق + مشاركة + حفظ)"));
+    var any = false;
+    PLATFORMS.forEach(function (p) {
+      var d = data[p.id]; if (!d) return;
+      var tot = { likes: 0, comments: 0, shares: 0, saves: 0 }, seen = { likes: 0, comments: 0, shares: 0, saves: 0 };
+      d.videos.forEach(function (v) { Object.keys(tot).forEach(function (k) { if (v[k] !== undefined && v[k] !== null) { tot[k] += v[k]; seen[k]++; } }); });
+      var parts = [["likes", "إعجاب"], ["comments", "تعليق"], ["shares", "مشاركة"], ["saves", "حفظ"]].filter(function (x) { return seen[x[0]]; });
+      if (!parts.length) return;
+      any = true;
+      card.appendChild(el("h3", null, p.name));
+      var line = el("p", "a-tip-line", parts.map(function (x) { return n(tot[x[0]]) + " " + x[1]; }).join(" · "));
+      card.appendChild(line);
+      var ranked = d.videos.filter(function (v) { return eng(v) !== null && (v.views || 0) >= 50; })
+        .map(function (v) { return { v: v, r: eng(v) / v.views }; }).sort(function (a, b) { return b.r - a.r; });
+      ranked.slice(0, 3).forEach(function (x) {
+        var row = el("div", "a-row");
+        var m = el("span", "a-row-m"); m.appendChild(el("b", null, cleanTitle(x.v.title)));
+        m.appendChild(el("small", null, n(x.v.views) + " مشاهدة · " + n(eng(x.v)) + " تفاعل")); row.appendChild(m);
+        row.appendChild(el("span", "a-row-n", (x.r * 100).toFixed(1) + "%")); card.appendChild(row);
+      });
+    });
+    if (!any) card.appendChild(el("p", "a-note", "لسه التفاعل (تعليقات، مشاركات، حفظ) مش واصل من فريق القراءة. هيظهر هنا تلقائيا أول ما يتسجّل."));
+    else card.appendChild(el("p", "a-note", "النسبة = التفاعل ÷ المشاهدات، للفيديوهات اللي فوق 50 مشاهدة بس. المنصات بتقيس التفاعل بشكل مختلف فمقارنتها ببعض تقريبية."));
+    main.appendChild(card);
+  }
+
   function insightsScreen(main) {
     var hero = el("section", "a-hero");
     hero.style.background = "#7c3aed";
@@ -1183,7 +1217,7 @@
     hero.appendChild(el("p", "a-hero-s", "أنماط من أرقامك. اللي عينته صغيرة متعلّم عليه «مؤشر أولي»."));
     main.appendChild(hero);
     if (!loaded().length) { main.appendChild(el("p", "a-err", "لسه بيحمّل…")); return; }
-    heatmapCard(main); calendarCard(main); donutCard(main); clockCard(main); raceCard(main); funnelCard(main); ratioCard(main); wordsCard(main); sameStoryCard(main); styleCard(main); curvesCard(main);
+    engagementCard(main); heatmapCard(main); calendarCard(main); donutCard(main); clockCard(main); raceCard(main); funnelCard(main); ratioCard(main); wordsCard(main); sameStoryCard(main); styleCard(main); curvesCard(main);
   }
 
   /* ---- "اليوم" tab: weekly goal, daily summary, schedule, comments ---- */
