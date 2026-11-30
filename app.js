@@ -9,7 +9,7 @@
   var REFRESH_MS = 15 * 1000;
   var backfill = null;
   var vhist = null;
-  var extra = { schedule: null, comments: null, goals: null };
+  var extra = { schedule: null, comments: null, goals: null, plan: null };
   var prevVals = {};
   var data = { tiktok: null, youtube: null, facebook: null };
   var history = null;
@@ -1447,6 +1447,116 @@
     main.appendChild(card);
   }
 
+  /* ---- "الخطة" tab: forecast, trends, slate, rules from plan.json ---- */
+  function platId(name) { var s = String(name || "").toLowerCase(); return s.indexOf("tik") >= 0 ? "tiktok" : s.indexOf("you") >= 0 ? "youtube" : s.indexOf("face") >= 0 ? "facebook" : null; }
+  function normT(t) { return cleanTitle(t).replace(/[^\u0621-\u064A0-9a-zA-Z ]/g, "").replace(/\s+/g, " ").trim(); }
+  function findActual(it) {
+    var pid = platId(it.platform); if (!pid || !data[pid]) return null;
+    var a = normT(it.title); if (a.length < 6) return null;
+    var hit = null;
+    data[pid].videos.forEach(function (v) {
+      if (!v.published || String(v.published).slice(0, 10) !== it.date) return;
+      var b = normT(v.title);
+      if (b && (b.indexOf(a.slice(0, 14)) === 0 || a.indexOf(b.slice(0, 14)) === 0)) hit = v;
+    });
+    return hit;
+  }
+  function planChip(card, row, pid) {
+    var pl = PLATFORMS.filter(function (p) { return p.id === pid; })[0];
+    if (!pl) return;
+    var chip = el("span", "a-chipic"); chip.style.background = pl.color; chip.style.color = "#fff"; chip.innerHTML = ICONS[pid]; row.appendChild(chip);
+  }
+  var STATUS_AR = { planned: "مخطّط", idea: "فكرة", scheduled: "مجدول", posted: "اتنشر", done: "تم", ready: "جاهز", draft: "مسودة" };
+  var FORMAT_AR = { comedy: "كوميدي", series: "مسلسل", lesson: "درس" };
+
+  function planForecastWeek(main, pl) {
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "توقّع الأسبوع "));
+    insTag(card.firstChild, "توقّع مش وعد");
+    (pl.forecast_week || []).forEach(function (w) {
+      var pid = platId(w.platform);
+      var row = el("div", "a-row"); planChip(card, row, pid);
+      var m = el("span", "a-row-m"); m.appendChild(el("b", null, (w.week || "") + " · " + (w.platform || "")));
+      var vd = w.views_per_day || {};
+      m.appendChild(el("small", null, (w.posts_per_day ? w.posts_per_day + " بوست/يوم · " : "") + "يوميا: " + n(vd.low) + " – " + n(vd.expected) + " – " + n(vd.high)));
+      if (w.views_week) m.appendChild(el("small", null, "الأسبوع: " + n(w.views_week.low) + " – " + n(w.views_week.expected) + " – " + n(w.views_week.high)));
+      if (w.note) { var nt = el("small", null, w.note); nt.setAttribute("dir", "auto"); m.appendChild(nt); }
+      row.appendChild(m); row.appendChild(el("span", "a-row-n", compact(vd.expected || 0))); card.appendChild(row);
+    });
+    card.appendChild(el("p", "a-note", "الترتيب: أقل – متوقّع – أعلى. الرقم الكبير = المتوقّع في اليوم."));
+    if (pl.assumptions) { var a = el("p", "a-note", "افتراضات: " + pl.assumptions); a.setAttribute("dir", "auto"); card.appendChild(a); }
+    main.appendChild(card);
+  }
+
+  function planSlate(main, pl) {
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "جدول 7 أيام: التوقّع مقابل الفعلي"));
+    var fmap = {};
+    (pl.forecast || []).forEach(function (f) { fmap[f.date + "|" + platId(f.platform) + "|" + f.title] = f; });
+    var days = {};
+    (pl.slate || []).forEach(function (s) { (days[s.date] = days[s.date] || []).push(s); });
+    var hit = 0, inRange = 0;
+    Object.keys(days).sort().forEach(function (d) {
+      card.appendChild(el("h3", null, fmtDate(d + "T12:00:00")));
+      days[d].sort(function (a, b) { return String(a.time).localeCompare(String(b.time)); }).forEach(function (s) {
+        var pid = platId(s.platform), f = fmap[s.date + "|" + pid + "|" + s.title], act = findActual(s);
+        var row = el("div", "a-row"); planChip(card, row, pid);
+        var m = el("span", "a-row-m"); m.appendChild(el("b", null, s.title || ""));
+        m.appendChild(el("small", null, (s.time || "") + " · " + (FORMAT_AR[s.format] || s.format || "") + " · " + (STATUS_AR[s.status] || s.status || "")));
+        if (f) m.appendChild(el("small", null, "توقّع: " + n(f.low) + " – " + n(f.expected) + " – " + n(f.high)));
+        if (act && f) {
+          hit++; var v = act.views || 0, tag = v > f.high ? "فوق التوقّع 🚀" : v < f.low ? "تحت التوقّع" : "داخل المدى";
+          if (v >= f.low && v <= f.high) inRange++;
+          m.appendChild(el("small", null, "الفعلي: " + n(v) + " · " + tag));
+        } else if (act) m.appendChild(el("small", null, "الفعلي: " + n(act.views || 0)));
+        row.appendChild(m);
+        if (act) row.appendChild(el("span", "a-row-n", n(act.views || 0)));
+        card.appendChild(row);
+      });
+    });
+    if (hit) card.appendChild(el("p", "a-tip-line", "اتقارن " + hit + " عنصر بالفعلي، منهم " + inRange + " داخل المدى."));
+    card.appendChild(el("p", "a-note", "الفعلي بيظهر أول ما الفيديو يتنشر وبنلاقيه في أرقامنا بنفس التاريخ وأول كلمات العنوان. الأرقام الفعلية بتكمل تتجمع خلال أول 24 ساعة."));
+    main.appendChild(card);
+  }
+
+  function planTrends(main, pl) {
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "ترندات "));
+    insTag(card.firstChild, "رأي فريق الإنتاج");
+    (pl.trends || []).forEach(function (t) {
+      var low = /low/i.test(t.confidence || "");
+      var d = el("div", "a-tip"); d.appendChild(el("span", "a-tip-dot"));
+      var b = el("span", null);
+      var h = el("b", null, (t.platform || "") + ": " + (t.trend || "")); h.setAttribute("dir", "auto"); b.appendChild(h); b.appendChild(document.createElement("br"));
+      var im = el("small", null, "المعنى: " + (t.implication || "")); im.setAttribute("dir", "auto"); b.appendChild(im); b.appendChild(document.createTextNode(" "));
+      b.appendChild(el("span", "a-tag", low ? "ثقة ضعيفة: تقدير فريق الإنتاج، مش ترند متأكد منه" : "ثقة متوسطة"));
+      if (t.source && /^https?:\/\//.test(t.source)) { b.appendChild(document.createTextNode(" ")); var a = el("a", null, "المصدر"); a.href = t.source; a.target = "_blank"; a.rel = "noopener noreferrer"; b.appendChild(a); }
+      d.appendChild(b); card.appendChild(d);
+    });
+    card.appendChild(el("p", "a-note", "الترندات مقروءة من مقالات منشورة وتقدير فريق الإنتاج، مش من تحليلات المنصات الرسمية."));
+    main.appendChild(card);
+  }
+
+  function planRules(main, pl) {
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "قواعد القرار"));
+    (pl.rules || []).forEach(function (r) { var d = el("div", "a-tip"); d.appendChild(el("span", "a-tip-dot")); var s = el("span", null, r); s.setAttribute("dir", "auto"); d.appendChild(s); card.appendChild(d); });
+    if (pl.updated) card.appendChild(el("p", "a-note", "آخر تحديث للخطة " + ago(pl.updated) + "."));
+    main.appendChild(card);
+  }
+
+  function planScreen(main) {
+    var hero = el("section", "a-hero");
+    hero.style.background = "#0369a1";
+    hero.appendChild(el("p", "a-hero-ic", "◎"));
+    hero.appendChild(el("p", "a-hero-l", "الخطة"));
+    hero.appendChild(el("p", "a-hero-s", "توقّعات، ترندات، وجدول النشر. كلها تقديرات، مش حقائق."));
+    main.appendChild(hero);
+    var pl = extra.plan;
+    if (!pl) { main.appendChild(el("p", "a-err", "الخطة لسه ما اتحمّلتش.")); return; }
+    planForecastWeek(main, pl); planSlate(main, pl); planTrends(main, pl); planRules(main, pl);
+  }
+
   function todayScreen(main) {
     var hero = el("section", "a-hero");
     hero.style.background = "#ea580c";
@@ -1650,6 +1760,7 @@
     else if (r === "/analytics") analyticsScreen(main);
     else if (r === "/insights") insightsScreen(main);
     else if (r === "/today") todayScreen(main);
+    else if (r === "/plan") planScreen(main);
     else {
       var p = PLATFORMS.filter(function (x) { return "/" + x.id === r; })[0];
       if (p) platformScreen(main, p);
@@ -1675,7 +1786,7 @@
         .then(function (j) { history = j; })
         .catch(function () { history = null; })
     );
-    ["schedule", "comments", "goals"].forEach(function (nm) {
+    ["schedule", "comments", "goals", "plan"].forEach(function (nm) {
       jobs.push(
         fetch("data/" + nm + ".json?ts=" + Date.now(), { cache: "no-store" })
           .then(function (r) { if (!r.ok) throw new Error(nm); return r.json(); })

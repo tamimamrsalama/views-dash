@@ -1,5 +1,5 @@
-var CACHE = "views-dash-v26";
-var SHELL = ["./", "index.html", "style.css?v=26", "app.js?v=26", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
+var CACHE = "views-dash-v27";
+var SHELL = ["./", "index.html", "style.css?v=27", "app.js?v=27", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));

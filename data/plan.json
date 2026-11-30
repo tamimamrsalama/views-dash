@@ -1,0 +1,1199 @@
+{
+ "updated": "2026-11-30T17:15:00+02:00",
+ "assumptions": "Forecast = ranges from observed first-day views; 1 day of data; not verified by platform analytics; not a promise. Re-fit every Sunday.",
+ "forecast_week": [
+  {
+   "week": "W1 Dec 1-7",
+   "platform": "Facebook",
+   "posts_per_day": 4,
+   "views_per_day": {
+    "low": 4328,
+    "expected": 8057,
+    "high": 15000
+   },
+   "views_week": {
+    "low": 30300,
+    "expected": 56400,
+    "high": 105000
+   },
+   "note": "new-post views only, plus tail from older clips; this slate has 3 comedy + 1 series clip per day (I earlier said 5/day; 1 lesson clip can be added, adds ~400)"
+  },
+  {
+   "week": "W2 Dec 8-14",
+   "platform": "Facebook",
+   "posts_per_day": 7,
+   "views_per_day": {
+    "low": 12000,
+    "expected": 20000,
+    "high": 30000
+   },
+   "note": "if W1 formats hold; drop formats under 1k at 24h twice"
+  },
+  {
+   "week": "W3 Dec 15-21",
+   "platform": "Facebook",
+   "posts_per_day": 9,
+   "views_per_day": {
+    "low": 18000,
+    "expected": 32000,
+    "high": 50000
+   },
+   "note": "sequels of hits; depends on follower growth"
+  },
+  {
+   "week": "W4 Dec 22-28",
+   "platform": "Facebook",
+   "posts_per_day": 10,
+   "views_per_day": {
+    "low": 22000,
+    "expected": 40000,
+    "high": 60000
+   },
+   "note": "50k/day reachable only in the high case; not a promise"
+  },
+  {
+   "week": "W1",
+   "platform": "TikTok",
+   "views_per_day": {
+    "low": 2500,
+    "expected": 5500,
+    "high": 12000
+   },
+   "note": "114 followers, growth driven by series + comedy"
+  },
+  {
+   "week": "W1",
+   "platform": "YouTube",
+   "views_per_day": {
+    "low": 50,
+    "expected": 400,
+    "high": 1400
+   },
+   "note": "series only; 14 subs, YPP far away"
+  }
+ ],
+ "forecast": [
+  {
+   "date": "2026-12-01",
+   "platform": "Facebook",
+   "title": "ماما بتسأل: مين أكل الجبنة؟",
+   "low": 1200,
+   "expected": 2200,
+   "high": 4200,
+   "basis": "observed Facebook comedy clips 1.5k-4.4k in first day"
+  },
+  {
+   "date": "2026-12-01",
+   "platform": "TikTok",
+   "title": "ماما بتسأل: مين أكل الجبنة؟",
+   "low": 100,
+   "expected": 350,
+   "high": 900,
+   "basis": "recent TikTok standalone clips 280-490"
+  },
+  {
+   "date": "2026-12-01",
+   "platform": "Facebook",
+   "title": "بابا وفاتورة الكهربا",
+   "low": 1200,
+   "expected": 2200,
+   "high": 4200,
+   "basis": "observed Facebook comedy clips 1.5k-4.4k in first day"
+  },
+  {
+   "date": "2026-12-01",
+   "platform": "TikTok",
+   "title": "بابا وفاتورة الكهربا",
+   "low": 100,
+   "expected": 350,
+   "high": 900,
+   "basis": "recent TikTok standalone clips 280-490"
+  },
+  {
+   "date": "2026-12-01",
+   "platform": "Facebook",
+   "title": "لولو والامتحان",
+   "low": 1200,
+   "expected": 2200,
+   "high": 4200,
+   "basis": "observed Facebook comedy clips 1.5k-4.4k in first day"
+  },
+  {
+   "date": "2026-12-01",
+   "platform": "TikTok",
+   "title": "لولو والامتحان",
+   "low": 100,
+   "expected": 350,
+   "high": 900,
+   "basis": "recent TikTok standalone clips 280-490"
+  },
+  {
+   "date": "2026-12-01",
+   "platform": "TikTok",
+   "title": "اتهام الجزء 1",
+   "low": 600,
+   "expected": 1500,
+   "high": 3500,
+   "basis": "الوريثة parts on TikTok 661-3455"
+  },
+  {
+   "date": "2026-12-01",
+   "platform": "YouTube",
+   "title": "اتهام الجزء 1",
+   "low": 50,
+   "expected": 400,
+   "high": 1400,
+   "basis": "الوريثة parts on YouTube 46-1480"
+  },
+  {
+   "date": "2026-12-01",
+   "platform": "Facebook",
+   "title": "اتهام الجزء 1 (clip)",
+   "low": 300,
+   "expected": 600,
+   "high": 1400,
+   "basis": "الوريثة on Facebook 281-1425"
+  },
+  {
+   "date": "2026-12-02",
+   "platform": "Facebook",
+   "title": "الجارة وطبق الأكل",
+   "low": 1200,
+   "expected": 2200,
+   "high": 4200,
+   "basis": "observed Facebook comedy clips 1.5k-4.4k in first day"
+  },
+  {
+   "date": "2026-12-02",
+   "platform": "TikTok",
+   "title": "الجارة وطبق الأكل",
+   "low": 100,
+   "expected": 350,
+   "high": 900,
+   "basis": "recent TikTok standalone clips 280-490"
+  },
+  {
+   "date": "2026-12-02",
+   "platform": "Facebook",
+   "title": "الغسالة اتعطلت",
+   "low": 1200,
+   "expected": 2200,
+   "high": 4200,
+   "basis": "observed Facebook comedy clips 1.5k-4.4k in first day"
+  },
+  {
+   "date": "2026-12-02",
+   "platform": "TikTok",
+   "title": "الغسالة اتعطلت",
+   "low": 100,
+   "expected": 350,
+   "high": 900,
+   "basis": "recent TikTok standalone clips 280-490"
+  },
+  {
+   "date": "2026-12-02",
+   "platform": "Facebook",
+   "title": "بابا بيتعلم الواتساب",
+   "low": 1200,
+   "expected": 2200,
+   "high": 4200,
+   "basis": "observed Facebook comedy clips 1.5k-4.4k in first day"
+  },
+  {
+   "date": "2026-12-02",
+   "platform": "TikTok",
+   "title": "بابا بيتعلم الواتساب",
+   "low": 100,
+   "expected": 350,
+   "high": 900,
+   "basis": "recent TikTok standalone clips 280-490"
+  },
+  {
+   "date": "2026-12-02",
+   "platform": "TikTok",
+   "title": "اتهام الجزء 2",
+   "low": 600,
+   "expected": 1500,
+   "high": 3500,
+   "basis": "الوريثة parts on TikTok 661-3455"
+  },
+  {
+   "date": "2026-12-02",
+   "platform": "YouTube",
+   "title": "اتهام الجزء 2",
+   "low": 50,
+   "expected": 400,
+   "high": 1400,
+   "basis": "الوريثة parts on YouTube 46-1480"
+  },
+  {
+   "date": "2026-12-02",
+   "platform": "Facebook",
+   "title": "اتهام الجزء 2 (clip)",
+   "low": 300,
+   "expected": 600,
+   "high": 1400,
+   "basis": "الوريثة on Facebook 281-1425"
+  },
+  {
+   "date": "2026-12-03",
+   "platform": "Facebook",
+   "title": "عزومة حماتي",
+   "low": 1200,
+   "expected": 2200,
+   "high": 4200,
+   "basis": "observed Facebook comedy clips 1.5k-4.4k in first day"
+  },
+  {
+   "date": "2026-12-03",
+   "platform": "TikTok",
+   "title": "عزومة حماتي",
+   "low": 100,
+   "expected": 350,
+   "high": 900,
+   "basis": "recent TikTok standalone clips 280-490"
+  },
+  {
+   "date": "2026-12-03",
+   "platform": "Facebook",
+   "title": "سؤال بريء 2 من لولو",
+   "low": 2000,
+   "expected": 3800,
+   "high": 6000,
+   "basis": "observed Facebook comedy clips 1.5k-4.4k in first day"
+  },
+  {
+   "date": "2026-12-03",
+   "platform": "TikTok",
+   "title": "سؤال بريء 2 من لولو",
+   "low": 100,
+   "expected": 350,
+   "high": 900,
+   "basis": "recent TikTok standalone clips 280-490"
+  },
+  {
+   "date": "2026-12-03",
+   "platform": "Facebook",
+   "title": "الشاي بالنعناع ولا بالسكر",
+   "low": 1200,
+   "expected": 2200,
+   "high": 4200,
+   "basis": "observed Facebook comedy clips 1.5k-4.4k in first day"
+  },
+  {
+   "date": "2026-12-03",
+   "platform": "TikTok",
+   "title": "الشاي بالنعناع ولا بالسكر",
+   "low": 100,
+   "expected": 350,
+   "high": 900,
+   "basis": "recent TikTok standalone clips 280-490"
+  },
+  {
+   "date": "2026-12-03",
+   "platform": "TikTok",
+   "title": "اتهام الجزء 3",
+   "low": 600,
+   "expected": 1500,
+   "high": 3500,
+   "basis": "الوريثة parts on TikTok 661-3455"
+  },
+  {
+   "date": "2026-12-03",
+   "platform": "YouTube",
+   "title": "اتهام الجزء 3",
+   "low": 50,
+   "expected": 400,
+   "high": 1400,
+   "basis": "الوريثة parts on YouTube 46-1480"
+  },
+  {
+   "date": "2026-12-03",
+   "platform": "Facebook",
+   "title": "اتهام الجزء 3 (clip)",
+   "low": 300,
+   "expected": 600,
+   "high": 1400,
+   "basis": "الوريثة on Facebook 281-1425"
+  },
+  {
+   "date": "2026-12-04",
+   "platform": "Facebook",
+   "title": "الدور في الجمعية",
+   "low": 1200,
+   "expected": 2200,
+   "high": 4200,
+   "basis": "observed Facebook comedy clips 1.5k-4.4k in first day"
+  },
+  {
+   "date": "2026-12-04",
+   "platform": "TikTok",
+   "title": "الدور في الجمعية",
+   "low": 100,
+   "expected": 350,
+   "high": 900,
+   "basis": "recent TikTok standalone clips 280-490"
+  },
+  {
+   "date": "2026-12-04",
+   "platform": "Facebook",
+   "title": "مكالمة الدليفري الغلط",
+   "low": 1200,
+   "expected": 2200,
+   "high": 4200,
+   "basis": "observed Facebook comedy clips 1.5k-4.4k in first day"
+  },
+  {
+   "date": "2026-12-04",
+   "platform": "TikTok",
+   "title": "مكالمة الدليفري الغلط",
+   "low": 100,
+   "expected": 350,
+   "high": 900,
+   "basis": "recent TikTok standalone clips 280-490"
+  },
+  {
+   "date": "2026-12-04",
+   "platform": "Facebook",
+   "title": "ماما وفلتر الصور",
+   "low": 1200,
+   "expected": 2200,
+   "high": 4200,
+   "basis": "observed Facebook comedy clips 1.5k-4.4k in first day"
+  },
+  {
+   "date": "2026-12-04",
+   "platform": "TikTok",
+   "title": "ماما وفلتر الصور",
+   "low": 100,
+   "expected": 350,
+   "high": 900,
+   "basis": "recent TikTok standalone clips 280-490"
+  },
+  {
+   "date": "2026-12-04",
+   "platform": "TikTok",
+   "title": "اتهام الجزء 4",
+   "low": 600,
+   "expected": 1500,
+   "high": 3500,
+   "basis": "الوريثة parts on TikTok 661-3455"
+  },
+  {
+   "date": "2026-12-04",
+   "platform": "YouTube",
+   "title": "اتهام الجزء 4",
+   "low": 50,
+   "expected": 400,
+   "high": 1400,
+   "basis": "الوريثة parts on YouTube 46-1480"
+  },
+  {
+   "date": "2026-12-04",
+   "platform": "Facebook",
+   "title": "اتهام الجزء 4 (clip)",
+   "low": 300,
+   "expected": 600,
+   "high": 1400,
+   "basis": "الوريثة on Facebook 281-1425"
+  },
+  {
+   "date": "2026-12-05",
+   "platform": "Facebook",
+   "title": "أول يوم مدرسة",
+   "low": 1200,
+   "expected": 2200,
+   "high": 4200,
+   "basis": "observed Facebook comedy clips 1.5k-4.4k in first day"
+  },
+  {
+   "date": "2026-12-05",
+   "platform": "TikTok",
+   "title": "أول يوم مدرسة",
+   "low": 100,
+   "expected": 350,
+   "high": 900,
+   "basis": "recent TikTok standalone clips 280-490"
+  },
+  {
+   "date": "2026-12-05",
+   "platform": "Facebook",
+   "title": "الأب والواي فاي",
+   "low": 1200,
+   "expected": 2200,
+   "high": 4200,
+   "basis": "observed Facebook comedy clips 1.5k-4.4k in first day"
+  },
+  {
+   "date": "2026-12-05",
+   "platform": "TikTok",
+   "title": "الأب والواي فاي",
+   "low": 100,
+   "expected": 350,
+   "high": 900,
+   "basis": "recent TikTok standalone clips 280-490"
+  },
+  {
+   "date": "2026-12-05",
+   "platform": "Facebook",
+   "title": "مين نايم على الكنبة",
+   "low": 1200,
+   "expected": 2200,
+   "high": 4200,
+   "basis": "observed Facebook comedy clips 1.5k-4.4k in first day"
+  },
+  {
+   "date": "2026-12-05",
+   "platform": "TikTok",
+   "title": "مين نايم على الكنبة",
+   "low": 100,
+   "expected": 350,
+   "high": 900,
+   "basis": "recent TikTok standalone clips 280-490"
+  },
+  {
+   "date": "2026-12-05",
+   "platform": "TikTok",
+   "title": "المخزن الجزء 1",
+   "low": 600,
+   "expected": 1500,
+   "high": 3500,
+   "basis": "الوريثة parts on TikTok 661-3455"
+  },
+  {
+   "date": "2026-12-05",
+   "platform": "YouTube",
+   "title": "المخزن الجزء 1",
+   "low": 50,
+   "expected": 400,
+   "high": 1400,
+   "basis": "الوريثة parts on YouTube 46-1480"
+  },
+  {
+   "date": "2026-12-05",
+   "platform": "Facebook",
+   "title": "المخزن الجزء 1 (clip)",
+   "low": 300,
+   "expected": 600,
+   "high": 1400,
+   "basis": "الوريثة on Facebook 281-1425"
+  },
+  {
+   "date": "2026-12-06",
+   "platform": "Facebook",
+   "title": "إنتي اللي طبختي؟ 2",
+   "low": 2000,
+   "expected": 3800,
+   "high": 6000,
+   "basis": "observed Facebook comedy clips 1.5k-4.4k in first day"
+  },
+  {
+   "date": "2026-12-06",
+   "platform": "TikTok",
+   "title": "إنتي اللي طبختي؟ 2",
+   "low": 100,
+   "expected": 350,
+   "high": 900,
+   "basis": "recent TikTok standalone clips 280-490"
+  },
+  {
+   "date": "2026-12-06",
+   "platform": "Facebook",
+   "title": "سؤال بريء 3",
+   "low": 2000,
+   "expected": 3800,
+   "high": 6000,
+   "basis": "observed Facebook comedy clips 1.5k-4.4k in first day"
+  },
+  {
+   "date": "2026-12-06",
+   "platform": "TikTok",
+   "title": "سؤال بريء 3",
+   "low": 100,
+   "expected": 350,
+   "high": 900,
+   "basis": "recent TikTok standalone clips 280-490"
+  },
+  {
+   "date": "2026-12-06",
+   "platform": "Facebook",
+   "title": "ريمكس أفضل كليب من أيام 1-3",
+   "low": 1500,
+   "expected": 2800,
+   "high": 5000,
+   "basis": "observed Facebook comedy clips 1.5k-4.4k in first day"
+  },
+  {
+   "date": "2026-12-06",
+   "platform": "TikTok",
+   "title": "ريمكس أفضل كليب من أيام 1-3",
+   "low": 100,
+   "expected": 350,
+   "high": 900,
+   "basis": "recent TikTok standalone clips 280-490"
+  },
+  {
+   "date": "2026-12-06",
+   "platform": "TikTok",
+   "title": "المخزن الجزء 2",
+   "low": 600,
+   "expected": 1500,
+   "high": 3500,
+   "basis": "الوريثة parts on TikTok 661-3455"
+  },
+  {
+   "date": "2026-12-06",
+   "platform": "YouTube",
+   "title": "المخزن الجزء 2",
+   "low": 50,
+   "expected": 400,
+   "high": 1400,
+   "basis": "الوريثة parts on YouTube 46-1480"
+  },
+  {
+   "date": "2026-12-06",
+   "platform": "Facebook",
+   "title": "المخزن الجزء 2 (clip)",
+   "low": 300,
+   "expected": 600,
+   "high": 1400,
+   "basis": "الوريثة on Facebook 281-1425"
+  },
+  {
+   "date": "2026-12-07",
+   "platform": "Facebook",
+   "title": "ريمكس تاني أفضل كليب",
+   "low": 1500,
+   "expected": 2800,
+   "high": 5000,
+   "basis": "observed Facebook comedy clips 1.5k-4.4k in first day"
+  },
+  {
+   "date": "2026-12-07",
+   "platform": "TikTok",
+   "title": "ريمكس تاني أفضل كليب",
+   "low": 100,
+   "expected": 350,
+   "high": 900,
+   "basis": "recent TikTok standalone clips 280-490"
+  },
+  {
+   "date": "2026-12-07",
+   "platform": "Facebook",
+   "title": "كوميدي: الحماة والعروسة",
+   "low": 1200,
+   "expected": 2200,
+   "high": 4200,
+   "basis": "observed Facebook comedy clips 1.5k-4.4k in first day"
+  },
+  {
+   "date": "2026-12-07",
+   "platform": "TikTok",
+   "title": "كوميدي: الحماة والعروسة",
+   "low": 100,
+   "expected": 350,
+   "high": 900,
+   "basis": "recent TikTok standalone clips 280-490"
+  },
+  {
+   "date": "2026-12-07",
+   "platform": "Facebook",
+   "title": "كوميدي: الأب والتيك توك",
+   "low": 1200,
+   "expected": 2200,
+   "high": 4200,
+   "basis": "observed Facebook comedy clips 1.5k-4.4k in first day"
+  },
+  {
+   "date": "2026-12-07",
+   "platform": "TikTok",
+   "title": "كوميدي: الأب والتيك توك",
+   "low": 100,
+   "expected": 350,
+   "high": 900,
+   "basis": "recent TikTok standalone clips 280-490"
+  },
+  {
+   "date": "2026-12-07",
+   "platform": "TikTok",
+   "title": "المخزن الجزء 3",
+   "low": 600,
+   "expected": 1500,
+   "high": 3500,
+   "basis": "الوريثة parts on TikTok 661-3455"
+  },
+  {
+   "date": "2026-12-07",
+   "platform": "YouTube",
+   "title": "المخزن الجزء 3",
+   "low": 50,
+   "expected": 400,
+   "high": 1400,
+   "basis": "الوريثة parts on YouTube 46-1480"
+  },
+  {
+   "date": "2026-12-07",
+   "platform": "Facebook",
+   "title": "المخزن الجزء 3 (clip)",
+   "low": 300,
+   "expected": 600,
+   "high": 1400,
+   "basis": "الوريثة on Facebook 281-1425"
+  }
+ ],
+ "trends": [
+  {
+   "platform": "Facebook",
+   "trend": "Reels feed is recommendation-based: reels shown to non-followers by predicted watch time and completion",
+   "implication": "short clips (20-35s), hook in 2s, end on a twist so people watch to the end",
+   "source": "https://abondy.com/blog/facebook-reels-algorithm (summarizing Meta's Reels system card, June 2026)",
+   "confidence": "medium"
+  },
+  {
+   "platform": "All",
+   "trend": "Micro-drama / serialized vertical stories are growing in the Arab world (WATCH IT launched micro-dramas, May 2026) and on YouTube",
+   "implication": "keep series (الوريثة, اتهام, المخزن) as the follow-driver on TikTok/YouTube, 2-3 min total, start mid-action",
+   "source": "https://www.youm7.com/story/2026/5/23/%D8%B1%D8%A7%D9%86%D9%8A%D8%A7-%D9%8A%D9%88%D8%B3%D9%81-%D8%AA%D9%83%D8%AA%D8%A8-%D9%85%D8%B3%D9%84%D8%B3%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D8%A7%D9%8A%D9%83%D8%B1%D9%88-%D8%AF%D8%B1%D8%A7%D9%85%D8%A7-%D8%AA%D8%AC%D8%B1%D8%A8%D8%A9-%D8%B1%D8%A7%D8%A6%D8%AF%D8%A9-%D8%B9%D9%84%D9%89-%D9%85%D9%86%D8%B5%D8%A9/7426109",
+   "confidence": "medium"
+  },
+  {
+   "platform": "YouTube",
+   "trend": "From Aug 24, 2026 a view counts from the first frame; 'engaged views' (the old definition) still decide monetization",
+   "implication": "YouTube Shorts view counts look inflated vs. earnings; track subscribers and likes, not just views",
+   "source": "https://blog.youtube/inside-youtube/engaged-views-youtube-explained/",
+   "confidence": "high"
+  },
+  {
+   "platform": "YouTube",
+   "trend": "YouTube promotes multi-part microdrama series",
+   "implication": "upload series as ordered parts with part numbers in titles (already done)",
+   "source": "https://blog.youtube/culture-and-trends/the-evolution-of-web-series-on-youtube-microdramas/",
+   "confidence": "medium"
+  },
+  {
+   "platform": "Facebook",
+   "trend": "Our own data: household/kid-question comedy wins; lesson clips lose",
+   "implication": "comedy first, one-line moral at the end",
+   "source": "dashboard data/facebook.json (Nov 30)",
+   "confidence": "low (1 day, small sample)"
+  },
+  {
+   "platform": "Egyptian audience",
+   "trend": "Family situations (حماة، جيران، أولاد، فاتورة، دليفري، جمعية) are repeatable topics",
+   "implication": "idea bank for comedy slate; verify against comments, not trend lists",
+   "source": "own analysis; no public Egypt-specific trend list found",
+   "confidence": "low"
+  }
+ ],
+ "slate": [
+  {
+   "date": "2026-12-01",
+   "time": "08:00",
+   "platform": "Facebook",
+   "title": "ماما بتسأل: مين أكل الجبنة؟",
+   "format": "comedy",
+   "status": "planned"
+  },
+  {
+   "date": "2026-12-01",
+   "time": "08:00",
+   "platform": "TikTok",
+   "title": "ماما بتسأل: مين أكل الجبنة؟",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-01",
+   "time": "13:30",
+   "platform": "Facebook",
+   "title": "بابا وفاتورة الكهربا",
+   "format": "comedy",
+   "status": "planned"
+  },
+  {
+   "date": "2026-12-01",
+   "time": "13:30",
+   "platform": "TikTok",
+   "title": "بابا وفاتورة الكهربا",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-01",
+   "time": "22:30",
+   "platform": "Facebook",
+   "title": "لولو والامتحان",
+   "format": "comedy",
+   "status": "planned"
+  },
+  {
+   "date": "2026-12-01",
+   "time": "22:30",
+   "platform": "TikTok",
+   "title": "لولو والامتحان",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-01",
+   "time": "21:00",
+   "platform": "TikTok",
+   "title": "اتهام الجزء 1",
+   "format": "series",
+   "status": "scheduled"
+  },
+  {
+   "date": "2026-12-01",
+   "time": "10:00",
+   "platform": "YouTube",
+   "title": "اتهام الجزء 1 (Shorts)",
+   "format": "series",
+   "status": "scheduled"
+  },
+  {
+   "date": "2026-12-01",
+   "time": "15:00",
+   "platform": "Facebook",
+   "title": "اتهام الجزء 1 (clip مقتطف)",
+   "format": "series",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-02",
+   "time": "08:00",
+   "platform": "Facebook",
+   "title": "الجارة وطبق الأكل",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-02",
+   "time": "08:00",
+   "platform": "TikTok",
+   "title": "الجارة وطبق الأكل",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-02",
+   "time": "13:30",
+   "platform": "Facebook",
+   "title": "الغسالة اتعطلت",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-02",
+   "time": "13:30",
+   "platform": "TikTok",
+   "title": "الغسالة اتعطلت",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-02",
+   "time": "22:30",
+   "platform": "Facebook",
+   "title": "بابا بيتعلم الواتساب",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-02",
+   "time": "22:30",
+   "platform": "TikTok",
+   "title": "بابا بيتعلم الواتساب",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-02",
+   "time": "21:00",
+   "platform": "TikTok",
+   "title": "اتهام الجزء 2",
+   "format": "series",
+   "status": "scheduled"
+  },
+  {
+   "date": "2026-12-02",
+   "time": "10:00",
+   "platform": "YouTube",
+   "title": "اتهام الجزء 2 (Shorts)",
+   "format": "series",
+   "status": "scheduled"
+  },
+  {
+   "date": "2026-12-02",
+   "time": "15:00",
+   "platform": "Facebook",
+   "title": "اتهام الجزء 2 (clip مقتطف)",
+   "format": "series",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-03",
+   "time": "08:00",
+   "platform": "Facebook",
+   "title": "عزومة حماتي",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-03",
+   "time": "08:00",
+   "platform": "TikTok",
+   "title": "عزومة حماتي",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-03",
+   "time": "13:30",
+   "platform": "Facebook",
+   "title": "سؤال بريء 2 من لولو",
+   "format": "sequel",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-03",
+   "time": "13:30",
+   "platform": "TikTok",
+   "title": "سؤال بريء 2 من لولو",
+   "format": "sequel",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-03",
+   "time": "22:30",
+   "platform": "Facebook",
+   "title": "الشاي بالنعناع ولا بالسكر",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-03",
+   "time": "22:30",
+   "platform": "TikTok",
+   "title": "الشاي بالنعناع ولا بالسكر",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-03",
+   "time": "21:00",
+   "platform": "TikTok",
+   "title": "اتهام الجزء 3",
+   "format": "series",
+   "status": "scheduled"
+  },
+  {
+   "date": "2026-12-03",
+   "time": "10:00",
+   "platform": "YouTube",
+   "title": "اتهام الجزء 3 (Shorts)",
+   "format": "series",
+   "status": "scheduled"
+  },
+  {
+   "date": "2026-12-03",
+   "time": "15:00",
+   "platform": "Facebook",
+   "title": "اتهام الجزء 3 (clip مقتطف)",
+   "format": "series",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-04",
+   "time": "08:00",
+   "platform": "Facebook",
+   "title": "الدور في الجمعية",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-04",
+   "time": "08:00",
+   "platform": "TikTok",
+   "title": "الدور في الجمعية",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-04",
+   "time": "13:30",
+   "platform": "Facebook",
+   "title": "مكالمة الدليفري الغلط",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-04",
+   "time": "13:30",
+   "platform": "TikTok",
+   "title": "مكالمة الدليفري الغلط",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-04",
+   "time": "22:30",
+   "platform": "Facebook",
+   "title": "ماما وفلتر الصور",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-04",
+   "time": "22:30",
+   "platform": "TikTok",
+   "title": "ماما وفلتر الصور",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-04",
+   "time": "21:00",
+   "platform": "TikTok",
+   "title": "اتهام الجزء 4",
+   "format": "series",
+   "status": "scheduled"
+  },
+  {
+   "date": "2026-12-04",
+   "time": "10:00",
+   "platform": "YouTube",
+   "title": "اتهام الجزء 4 (Shorts)",
+   "format": "series",
+   "status": "scheduled"
+  },
+  {
+   "date": "2026-12-04",
+   "time": "15:00",
+   "platform": "Facebook",
+   "title": "اتهام الجزء 4 (clip مقتطف)",
+   "format": "series",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-05",
+   "time": "08:00",
+   "platform": "Facebook",
+   "title": "أول يوم مدرسة",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-05",
+   "time": "08:00",
+   "platform": "TikTok",
+   "title": "أول يوم مدرسة",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-05",
+   "time": "13:30",
+   "platform": "Facebook",
+   "title": "الأب والواي فاي",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-05",
+   "time": "13:30",
+   "platform": "TikTok",
+   "title": "الأب والواي فاي",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-05",
+   "time": "22:30",
+   "platform": "Facebook",
+   "title": "مين نايم على الكنبة",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-05",
+   "time": "22:30",
+   "platform": "TikTok",
+   "title": "مين نايم على الكنبة",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-05",
+   "time": "21:00",
+   "platform": "TikTok",
+   "title": "المخزن الجزء 1",
+   "format": "series",
+   "status": "in production"
+  },
+  {
+   "date": "2026-12-05",
+   "time": "10:00",
+   "platform": "YouTube",
+   "title": "المخزن الجزء 1 (Shorts)",
+   "format": "series",
+   "status": "in production"
+  },
+  {
+   "date": "2026-12-05",
+   "time": "15:00",
+   "platform": "Facebook",
+   "title": "المخزن الجزء 1 (clip مقتطف)",
+   "format": "series",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-06",
+   "time": "08:00",
+   "platform": "Facebook",
+   "title": "إنتي اللي طبختي؟ 2",
+   "format": "sequel",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-06",
+   "time": "08:00",
+   "platform": "TikTok",
+   "title": "إنتي اللي طبختي؟ 2",
+   "format": "sequel",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-06",
+   "time": "13:30",
+   "platform": "Facebook",
+   "title": "سؤال بريء 3",
+   "format": "sequel",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-06",
+   "time": "13:30",
+   "platform": "TikTok",
+   "title": "سؤال بريء 3",
+   "format": "sequel",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-06",
+   "time": "22:30",
+   "platform": "Facebook",
+   "title": "ريمكس أفضل كليب من أيام 1-3",
+   "format": "remix",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-06",
+   "time": "22:30",
+   "platform": "TikTok",
+   "title": "ريمكس أفضل كليب من أيام 1-3",
+   "format": "remix",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-06",
+   "time": "21:00",
+   "platform": "TikTok",
+   "title": "المخزن الجزء 2",
+   "format": "series",
+   "status": "in production"
+  },
+  {
+   "date": "2026-12-06",
+   "time": "10:00",
+   "platform": "YouTube",
+   "title": "المخزن الجزء 2 (Shorts)",
+   "format": "series",
+   "status": "in production"
+  },
+  {
+   "date": "2026-12-06",
+   "time": "15:00",
+   "platform": "Facebook",
+   "title": "المخزن الجزء 2 (clip مقتطف)",
+   "format": "series",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-07",
+   "time": "08:00",
+   "platform": "Facebook",
+   "title": "ريمكس تاني أفضل كليب",
+   "format": "remix",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-07",
+   "time": "08:00",
+   "platform": "TikTok",
+   "title": "ريمكس تاني أفضل كليب",
+   "format": "remix",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-07",
+   "time": "13:30",
+   "platform": "Facebook",
+   "title": "كوميدي: الحماة والعروسة",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-07",
+   "time": "13:30",
+   "platform": "TikTok",
+   "title": "كوميدي: الحماة والعروسة",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-07",
+   "time": "22:30",
+   "platform": "Facebook",
+   "title": "كوميدي: الأب والتيك توك",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-07",
+   "time": "22:30",
+   "platform": "TikTok",
+   "title": "كوميدي: الأب والتيك توك",
+   "format": "comedy",
+   "status": "idea"
+  },
+  {
+   "date": "2026-12-07",
+   "time": "21:00",
+   "platform": "TikTok",
+   "title": "المخزن الجزء 3",
+   "format": "series",
+   "status": "in production"
+  },
+  {
+   "date": "2026-12-07",
+   "time": "10:00",
+   "platform": "YouTube",
+   "title": "المخزن الجزء 3 (Shorts)",
+   "format": "series",
+   "status": "in production"
+  },
+  {
+   "date": "2026-12-07",
+   "time": "15:00",
+   "platform": "Facebook",
+   "title": "المخزن الجزء 3 (clip مقتطف)",
+   "format": "series",
+   "status": "idea"
+  }
+ ],
+ "rules": [
+  "drop format if <1k at 24h twice",
+  "sequel within 48h if >4k at 24h",
+  "1 lesson clip per 2 days max"
+ ]
+}
