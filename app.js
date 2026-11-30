@@ -163,11 +163,10 @@
     }
     // series
     keys.forEach(function (k) {
-      var d = points.map(function (p, i) {
-        return (i ? "L" : "M") + X(ts[i]).toFixed(1) + " " + Y(p[k.id] || 0).toFixed(1);
-      }).join(" ");
+      var xsA = ts.map(function (t) { return X(t); });
+      var ysA = points.map(function (p) { return Y(p[k.id] || 0); });
       var path = document.createElementNS(NS, "path");
-      path.setAttribute("d", d);
+      path.setAttribute("d", smoothPath(xsA, ysA));
       path.setAttribute("fill", "none");
       path.setAttribute("stroke", k.color);
       path.setAttribute("stroke-width", k.width || 2.8);
@@ -227,6 +226,47 @@
     return wrap;
   }
 
+  /* monotone cubic (Fritsch-Carlson): smooth curve, no overshoot past data values */
+  function smoothPath(xs, ys) {
+    var n = xs.length;
+    if (n < 3) {
+      return xs.map(function (x, i) { return (i ? "L" : "M") + x.toFixed(1) + " " + ys[i].toFixed(1); }).join(" ");
+    }
+    var dx = [], m = [], i;
+    for (i = 0; i < n - 1; i++) {
+      dx.push(xs[i + 1] - xs[i]);
+      m.push((ys[i + 1] - ys[i]) / dx[i]);
+    }
+    var t = [m[0]];
+    for (i = 1; i < n - 1; i++) {
+      if (m[i - 1] * m[i] <= 0) t.push(0);
+      else {
+        var w1 = 2 * dx[i] + dx[i - 1], w2 = dx[i] + 2 * dx[i - 1];
+        t.push((w1 + w2) / (w1 / m[i - 1] + w2 / m[i]));
+      }
+    }
+    t.push(m[n - 2]);
+    for (i = 0; i < n - 1; i++) {
+      if (m[i] === 0) { t[i] = 0; t[i + 1] = 0; }
+      else {
+        var a = t[i] / m[i], b = t[i + 1] / m[i];
+        var s2 = a * a + b * b;
+        if (s2 > 9) {
+          var ta = 3 / Math.sqrt(s2);
+          t[i] = ta * a * m[i];
+          t[i + 1] = ta * b * m[i];
+        }
+      }
+    }
+    var d = "M" + xs[0].toFixed(1) + " " + ys[0].toFixed(1);
+    for (i = 0; i < n - 1; i++) {
+      var c1x = xs[i] + dx[i] / 3, c1y = ys[i] + t[i] * dx[i] / 3;
+      var c2x = xs[i + 1] - dx[i] / 3, c2y = ys[i + 1] - t[i + 1] * dx[i] / 3;
+      d += "C" + c1x.toFixed(1) + " " + c1y.toFixed(1) + " " + c2x.toFixed(1) + " " + c2y.toFixed(1) + " " + xs[i + 1].toFixed(1) + " " + ys[i + 1].toFixed(1);
+    }
+    return d;
+  }
+
   /* small multiples: one row per series, own scale, label exactly at line end */
   function multiChart(points, keys) {
     var W = 340, RH = 62, PADL = 30, PADR = 74, PADT = 12, PADB = 8;
@@ -271,11 +311,10 @@
         txt(PADL - 4, gy + 3, "end", 10, "rgba(0,0,0,.5)", null, compact(gv));
       });
       // series path
-      var d = points.map(function (p, i) {
-        return (i ? "L" : "M") + X(ts[i]).toFixed(1) + " " + Y(p[k.id] || 0).toFixed(1);
-      }).join(" ");
+      var xsA = ts.map(function (t) { return X(t); });
+      var ysA = points.map(function (p) { return Y(p[k.id] || 0); });
       var path = document.createElementNS(NS, "path");
-      path.setAttribute("d", d);
+      path.setAttribute("d", smoothPath(xsA, ysA));
       path.setAttribute("fill", "none");
       path.setAttribute("stroke", k.color);
       path.setAttribute("stroke-width", k.width || 2.8);
