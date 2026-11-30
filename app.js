@@ -1558,6 +1558,93 @@
     planForecastWeek(main, pl); planSlate(main, pl); planTrends(main, pl); planRules(main, pl);
   }
 
+  /* ---- "الأرشيف": every video ever seen, searchable, with daily history ---- */
+  var archive = { videos: null, days: null, loading: false, q: "", plat: "all", sort: "date" };
+  function loadArchive(cb) {
+    if (archive.videos || archive.loading) return;
+    archive.loading = true;
+    Promise.all(["videos", "days"].map(function (nm) {
+      return fetch("data/archive/" + nm + ".json?ts=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).catch(function () { return null; });
+    })).then(function (r) { archive.videos = (r[0] && r[0].videos) || {}; archive.days = (r[1] && r[1].days) || {}; archive.loading = false; cb(); });
+  }
+  function archiveScreen(main) {
+    var hero = el("section", "a-hero");
+    hero.style.background = "#475569";
+    hero.appendChild(el("p", "a-hero-ic", "▤"));
+    hero.appendChild(el("p", "a-hero-l", "الأرشيف"));
+    hero.appendChild(el("p", "a-hero-s", "كل فيديو اتسجّل، بتاريخ كل يوم. بيتحفظ ومابيتمسحش."));
+    main.appendChild(hero);
+    if (!archive.videos) { main.appendChild(el("p", "a-err", "بيحمّل الأرشيف…")); loadArchive(function () { if (route() === "/archive") render(); }); return; }
+    var list = Object.keys(archive.videos).map(function (k) { var e = archive.videos[k]; e._k = k; return e; });
+    var card = el("section", "a-card");
+    var q = document.createElement("input"); q.type = "search"; q.placeholder = "ابحث في العناوين…"; q.value = archive.q; q.className = "a-search";
+    card.appendChild(q);
+    var bar = el("div", "a-chips");
+    [["all", "الكل"], ["tiktok", "تيك توك"], ["youtube", "يوتيوب"], ["facebook", "فيسبوك"]].forEach(function (x) {
+      var b = el("button", "a-chip" + (archive.plat === x[0] ? " on" : ""), x[1]); b.onclick = function () { archive.plat = x[0]; render(); }; bar.appendChild(b);
+    });
+    [["date", "الأحدث"], ["views", "الأعلى مشاهدة"], ["eng", "الأعلى تفاعل"]].forEach(function (x) {
+      var b = el("button", "a-chip" + (archive.sort === x[0] ? " on" : ""), x[1]); b.onclick = function () { archive.sort = x[0]; render(); }; bar.appendChild(b);
+    });
+    card.appendChild(bar);
+    var body = el("div", null); card.appendChild(body);
+    var cnt = el("p", "a-tip-line", ""); card.insertBefore(cnt, body);
+    function last(e) { return e.last || {}; }
+    function engOf(e) { var l = last(e); return (l.likes || 0) + (l.comments || 0) + (l.shares || 0) + (l.saves || 0); }
+    function draw() {
+      body.textContent = "";
+      var term = archive.q.trim().toLowerCase();
+      var rows = list.filter(function (e) { return (archive.plat === "all" || e.platform === archive.plat) && (!term || (e.title || "").toLowerCase().indexOf(term) >= 0); });
+      rows.sort(function (a, b) {
+        if (archive.sort === "views") return (last(b).views || 0) - (last(a).views || 0);
+        if (archive.sort === "eng") return engOf(b) - engOf(a);
+        return new Date(b.published || 0) - new Date(a.published || 0);
+      });
+      cnt.textContent = rows.length + " فيديو من " + list.length;
+      rows.slice(0, 200).forEach(function (e) {
+        var pl = PLATFORMS.filter(function (p) { return p.id === e.platform; })[0];
+        var row = el("div", "a-row a-arch");
+        if (pl) { var chip = el("span", "a-chipic"); chip.style.background = pl.color; chip.style.color = "#fff"; chip.innerHTML = ICONS[pl.id]; row.appendChild(chip); }
+        var m = el("span", "a-row-m"); m.appendChild(el("b", null, cleanTitle(e.title) || "(بدون عنوان)"));
+        var l = last(e), bits = [e.published ? fmtDate(e.published) : "", engOf(e) ? n(engOf(e)) + " تفاعل" : "", l.comments ? n(l.comments) + " تعليق" : ""].filter(Boolean);
+        m.appendChild(el("small", null, bits.join(" · "))); row.appendChild(m);
+        row.appendChild(el("span", "a-row-n", n(l.views || 0)));
+        var det = el("div", "a-arch-d"); det.style.display = "none";
+        row.onclick = function () {
+          if (det.style.display === "none") {
+            det.textContent = "";
+            var tb = el("div", "a-arch-t");
+            tb.appendChild(el("p", "a-note", "اليوم · مشاهدات · إعجاب · تعليق · مشاركة · حفظ"));
+            Object.keys(e.days || {}).sort().reverse().forEach(function (d) {
+              var c = e.days[d];
+              var r = el("p", "a-arch-r", d + "  ·  " + [c.v, c.l, c.c, c.s, c.sv].map(function (x) { return x === undefined ? "–" : n(x); }).join("  ·  "));
+              tb.appendChild(r);
+            });
+            if (e.url) { var a = el("a", null, "افتح الفيديو"); a.href = e.url; a.target = "_blank"; a.rel = "noopener noreferrer"; tb.appendChild(a); }
+            det.appendChild(tb);
+          }
+          det.style.display = det.style.display === "none" ? "block" : "none";
+        };
+        body.appendChild(row); body.appendChild(det);
+      });
+      if (rows.length > 200) body.appendChild(el("p", "a-note", "بنعرض أول 200 نتيجة. ضيّق البحث لباقي النتائج."));
+    }
+    q.oninput = function () { archive.q = q.value; draw(); };
+    draw(); main.appendChild(card);
+
+    var dc = el("section", "a-card");
+    dc.appendChild(el("h2", null, "سجل الأيام (أرقام الحسابات)"));
+    var ds = Object.keys(archive.days || {}).sort().reverse();
+    ds.forEach(function (d) {
+      var x = archive.days[d];
+      var line = d + ": مشاهدات تيك توك " + n(x.tiktok) + " · يوتيوب " + n(x.youtube) + " · فيسبوك " + n(x.facebook) +
+        (x.tiktok_followers != null ? " · متابعين تيك توك " + n(x.tiktok_followers) : "") + (x.facebook_followers != null ? " · فيسبوك ≈" + n(x.facebook_followers) : "") + (x.youtube_subscribers != null ? " · مشتركين يوتيوب " + n(x.youtube_subscribers) : "");
+      dc.appendChild(el("p", "a-arch-r", line));
+    });
+    dc.appendChild(el("p", "a-note", "آخر قراءة في كل يوم (بتوقيت القاهرة). التسجيل بدأ 30 نوفمبر 2026."));
+    main.appendChild(dc);
+  }
+
   function todayScreen(main) {
     var hero = el("section", "a-hero");
     hero.style.background = "#ea580c";
@@ -1762,6 +1849,7 @@
     else if (r === "/insights") insightsScreen(main);
     else if (r === "/today") todayScreen(main);
     else if (r === "/plan") planScreen(main);
+    else if (r === "/archive") archiveScreen(main);
     else {
       var p = PLATFORMS.filter(function (x) { return "/" + x.id === r; })[0];
       if (p) platformScreen(main, p);
