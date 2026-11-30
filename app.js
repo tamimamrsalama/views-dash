@@ -1210,6 +1210,118 @@
     main.appendChild(card);
   }
 
+  /* ---- Facebook daily total, best hours, above-average flag, one comparison chart ---- */
+  function fbDailyCard(main) {
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "إجمالي مشاهدات فيسبوك كل يوم"));
+    var fb = data.facebook; if (!fb) { main.appendChild(card); return; }
+    var pub = {}, gain = {};
+    fb.videos.forEach(function (v) {
+      if (!v.published) return;
+      var k = dayKey(new Date(v.published)); var o = pub[k] = pub[k] || { n: 0, s: 0, t: new Date(v.published).getTime() };
+      o.n++; o.s += v.views || 0;
+    });
+    deltas().forEach(function (x) { if (x.p === "facebook") { var k = dayKey(x.t); gain[k] = (gain[k] || 0) + x.d; } });
+    var keys = Object.keys(pub).sort(function (a, b) { return pub[b].t - pub[a].t; }).slice(0, 10);
+    keys.forEach(function (k) {
+      var row = el("div", "a-row"); var m = el("span", "a-row-m");
+      m.appendChild(el("b", null, fmtDate(new Date(pub[k].t).toISOString())));
+      m.appendChild(el("small", null, pub[k].n + " بوست · اتضاف في اليوم ده: " + (gain[k] ? n(gain[k]) : "مش متسجّل")));
+      row.appendChild(m); row.appendChild(el("span", "a-row-n", n(pub[k].s))); card.appendChild(row);
+    });
+    card.appendChild(el("p", "a-note", "الرقم الكبير = مجموع مشاهدات بوستات اليوم ده (فيسبوك مش بيدّي إجمالي يومي، فبنجمعه من البوستات). \"اتضاف في اليوم\" = الزيادة اللي اتسجّلت فعلا في اليوم ده من كل البوستات، القديمة والجديدة، ومتاحة من 30 نوفمبر بس."));
+    main.appendChild(card);
+  }
+
+  function bestHoursCard(main) {
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "أحسن ساعات النشر "));
+    insTag(card.firstChild, "مؤشر أولي");
+    var any = false;
+    ["facebook", "tiktok"].forEach(function (pid) {
+      var pl = PLATFORMS.filter(function (p) { return p.id === pid; })[0];
+      var hrs = {};
+      validVids().filter(function (x) { return x.p.id === pid && Date.now() - new Date(x.v.published).getTime() > 6 * 3600000; }).forEach(function (x) {
+        var h = new Date(x.v.published).getHours(); var o = hrs[h] = hrs[h] || { n: 0, s: 0 };
+        o.n++; o.s += x.v.views || 0;
+      });
+      var ks = Object.keys(hrs).map(Number).sort(function (a, b) { return a - b; });
+      if (!ks.length) return;
+      any = true;
+      card.appendChild(el("h3", null, pl.name));
+      var mx = Math.max.apply(null, ks.map(function (h) { return hrs[h].s / hrs[h].n; })) || 1, best = null;
+      ks.forEach(function (h) {
+        var a = hrs[h].s / hrs[h].n; if (!best || a > best.a) best = { h: h, a: a, n: hrs[h].n };
+        var line = el("div", "a-cmp");
+        line.appendChild(el("span", "a-fl", (h < 10 ? "0" : "") + h + ":00"));
+        var bar = el("span", "a-cmp-bar"); var f = document.createElement("i"); f.style.width = Math.max(3, a / mx * 100) + "%"; f.style.background = pl.color; bar.appendChild(f); line.appendChild(bar);
+        line.appendChild(el("b", null, n(Math.round(a)) + " (" + hrs[h].n + ")"));
+        card.appendChild(line);
+      });
+      card.appendChild(el("p", "a-tip-line", "الأعلى متوسط: الساعة " + best.h + ":00 (" + n(Math.round(best.a)) + " مشاهدة للبوست، من " + best.n + ")."));
+    });
+    if (!any) card.appendChild(el("p", "a-note", "مفيش بوستات كفاية."));
+    card.appendChild(el("p", "a-note", "متوسط مشاهدات البوستات اللي اتنشرت في نفس الساعة (بتوقيت القاهرة)، والرقم بين القوسين عدد البوستات. بنحسب بس البوستات اللي عدّى عليها 6 ساعات. العينة صغيرة، ومعظم الساعات فيها بوست أو اتنين، فده مؤشر مش حكم."));
+    main.appendChild(card);
+  }
+
+  function aboveAvgCard(main) {
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "فوق المتوسط: كرّر فكرته "));
+    var found = 0;
+    PLATFORMS.forEach(function (pl) {
+      var vs = validVids().filter(function (x) { return x.p.id === pl.id; });
+      if (vs.length < 6) return;
+      vs.forEach(function (x) {
+        var others = vs.filter(function (y) { return y !== x && Date.now() - new Date(y.v.published).getTime() > 6 * 3600000; });
+        if (!others.length || Date.now() - new Date(x.v.published).getTime() > 3 * 86400000) return;
+        var avg = others.reduce(function (s, y) { return s + (y.v.views || 0); }, 0) / others.length;
+        if (avg > 0 && (x.v.views || 0) >= 1.5 * avg && (x.v.views || 0) >= 200) {
+          found++;
+          var row = el("div", "a-row"); planChip(card, row, pl.id);
+          var m = el("span", "a-row-m"); m.appendChild(el("b", null, "⭐ " + cleanTitle(x.v.title)));
+          m.appendChild(el("small", null, pl.name + " · " + ((x.v.views || 0) / avg).toFixed(1) + "× متوسط البوستات (" + n(Math.round(avg)) + ")")); row.appendChild(m);
+          row.appendChild(el("span", "a-row-n", n(x.v.views || 0))); card.appendChild(row);
+        }
+      });
+    });
+    if (!found) card.appendChild(el("p", "a-note", "مفيش بوست فوق المتوسط بقدر 1.5 مرة في آخر 3 أيام."));
+    card.appendChild(el("p", "a-note", "بيظهر البوست لما يعدّي 1.5× متوسط باقي بوستات نفس المنصة (وفوق 200 مشاهدة)، عشان نكرر فكرته."));
+    main.appendChild(card);
+  }
+
+  function compareChartCard(main) {
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "فيسبوك وتيك توك ويوتيوب في رسم واحد"));
+    var pts = histPoints();
+    if (pts.length < 2) { card.appendChild(el("p", "a-note", "لسه مفيش قراءات كفاية.")); main.appendChild(card); return; }
+    var W = 320, H = 170, pl = 8, pr = 8, pt = 10, pb = 20;
+    var t0 = new Date(pts[0].t).getTime(), t1 = new Date(pts[pts.length - 1].t).getTime();
+    var series = PLATFORMS.map(function (p) {
+      var base = pts[0][p.id]; return { p: p, v: pts.map(function (q) { return { t: new Date(q.t).getTime(), y: (q[p.id] || 0) - base }; }) };
+    });
+    var mx = 1; series.forEach(function (s) { s.v.forEach(function (q) { if (q.y > mx) mx = q.y; }); });
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, width: "100%", "class": "a-cmpchart" });
+    [0, 0.5, 1].forEach(function (f) {
+      var y = pt + (1 - f) * (H - pt - pb);
+      svg.appendChild(svgEl("line", { x1: pl, x2: W - pr, y1: y, y2: y, stroke: "rgba(0,0,0,.08)" }));
+      var tx = svgEl("text", { x: W - pr, y: y - 2, "text-anchor": "end", "font-size": 9, fill: "#888" }); tx.textContent = compact(mx * f); svg.appendChild(tx);
+    });
+    series.forEach(function (s) {
+      var d = s.v.map(function (q, i) { var x = pl + (t1 === t0 ? 0 : (q.t - t0) / (t1 - t0)) * (W - pl - pr), y = pt + (1 - q.y / mx) * (H - pt - pb); return (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1); }).join("");
+      svg.appendChild(svgEl("path", { d: d, fill: "none", stroke: s.p.color, "stroke-width": 2.4, "stroke-linejoin": "round" }));
+    });
+    var wrap = el("div", null); wrap.setAttribute("dir", "ltr"); wrap.appendChild(svg); card.appendChild(wrap);
+    series.forEach(function (s) {
+      var last = s.v[s.v.length - 1].y;
+      var line = el("div", "a-cmp"); var chip = el("span", "a-chipic"); chip.style.background = s.p.color; chip.style.color = "#fff"; chip.innerHTML = ICONS[s.p.id]; line.appendChild(chip);
+      line.appendChild(el("b", null, s.p.name + ": +" + n(last) + " مشاهدة من أول قراءة"));
+      card.appendChild(line);
+    });
+    card.appendChild(el("p", "a-note", "كل خط بيبدأ من صفر عند أول قراءة (" + fmtDate(new Date(t0).toISOString()) + " " + fmtTime(new Date(t0).toISOString()) + ") عشان نقارن الزيادة بس، مش الإجمالي."));
+    main.appendChild(card);
+  }
+
   function insightsScreen(main) {
     var hero = el("section", "a-hero");
     hero.style.background = "#7c3aed";
@@ -1218,7 +1330,7 @@
     hero.appendChild(el("p", "a-hero-s", "أنماط من أرقامك. اللي عينته صغيرة متعلّم عليه «مؤشر أولي»."));
     main.appendChild(hero);
     if (!loaded().length) { main.appendChild(el("p", "a-err", "لسه بيحمّل…")); return; }
-    engagementCard(main); heatmapCard(main); calendarCard(main); donutCard(main); clockCard(main); raceCard(main); funnelCard(main); ratioCard(main); wordsCard(main); sameStoryCard(main); styleCard(main); curvesCard(main);
+    compareChartCard(main); fbDailyCard(main); bestHoursCard(main); engagementCard(main); heatmapCard(main); calendarCard(main); donutCard(main); clockCard(main); raceCard(main); funnelCard(main); ratioCard(main); wordsCard(main); sameStoryCard(main); styleCard(main); curvesCard(main);
   }
 
   /* ---- "اليوم" tab: weekly goal, daily summary, schedule, comments ---- */
@@ -1665,7 +1777,7 @@
     hero.appendChild(el("p", "a-hero-s", "ملخص النهارده، هدف الأسبوع، جدول النشر، والتعليقات."));
     main.appendChild(hero);
     if (!loaded().length) { main.appendChild(el("p", "a-err", "لسه بيحمّل…")); return; }
-    alertsCard(main); dailySummaryCard(main); weeklyGoalCard(main); bestWorstCard(main); scheduleCard(main); commentsCard(main); healthCard(main);
+    alertsCard(main); aboveAvgCard(main); dailySummaryCard(main); weeklyGoalCard(main); bestWorstCard(main); scheduleCard(main); commentsCard(main); healthCard(main);
   }
 
   function analyticsScreen(main) {
