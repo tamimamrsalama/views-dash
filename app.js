@@ -959,6 +959,222 @@
     main.appendChild(card);
   }
 
+  /* ---- 7 extra insight cards ---- */
+  var NS = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs) { var e = document.createElementNS(NS, tag); Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); }); return e; }
+  function deltas() {
+    var pts = histPoints(), out = [];
+    for (var i = 1; i < pts.length; i++) {
+      var a = pts[i - 1], b = pts[i], t = new Date(b.t);
+      PLATFORMS.forEach(function (p) {
+        if (a[p.id] === undefined || b[p.id] === undefined) return;
+        var d = b[p.id] - a[p.id];
+        if (d > 0) out.push({ t: t, p: p.id, d: d });
+      });
+    }
+    return out;
+  }
+  function dayKey(d) { return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+
+  function calendarCard(main) {
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "تقويم المشاهدات اليومية "));
+    insTag(card.firstChild, "من أول 30 نوفمبر");
+    var byD = {}, ds = deltas();
+    ds.forEach(function (x) { var k = dayKey(x.t); byD[k] = (byD[k] || 0) + x.d; });
+    var mx = 1; Object.keys(byD).forEach(function (k) { if (byD[k] > mx) mx = byD[k]; });
+    var grid = el("div", "a-cal");
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    for (var i = 27; i >= 0; i--) {
+      var d = new Date(today); d.setDate(d.getDate() - i);
+      var v = byD[dayKey(d)];
+      var c = el("span", "a-cal-c");
+      c.appendChild(el("small", null, String(d.getDate())));
+      if (v) { c.style.background = "rgba(15,118,110," + (0.15 + 0.75 * v / mx).toFixed(2) + ")"; c.style.color = v / mx > .5 ? "#fff" : "#134e4a"; c.appendChild(el("b", null, compact(v))); }
+      grid.appendChild(c);
+    }
+    card.appendChild(grid);
+    card.appendChild(el("p", "a-note", "كل مربع يوم، واللون = المشاهدات اللي اتضافت فيه على المنصات التلاتة. المربع الفاضي = مفيش قراءات للأيام دي لسه (التسجيل بدأ 30 نوفمبر، واليوم الأول ناقص)."));
+    main.appendChild(card);
+  }
+
+  function funnelCard(main) {
+    var groups = {};
+    validVids().forEach(function (x) {
+      var m = (x.v.title || "").replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 1632); }).match(/^\s*([\u0621-\u064A]+)[^\u0621-\u064A0-9]*(?:الجزء|جزء)\s*([0-9]+|[\u0621-\u064A]+)/);
+      if (!m) return;
+      var part = /^[0-9]+$/.test(m[2]) ? Number(m[2]) : PART_WORDS[m[2]];
+      if (!part) return;
+      var g = groups[m[1]] = groups[m[1]] || {};
+      var k = x.p.id + "|" + part;
+      g[k] = Math.max(g[k] || 0, x.v.views || 0);
+    });
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "قمع الأجزاء: الناس بتسيب عند أنهي جزء؟ "));
+    insTag(card.firstChild, "مؤشر أولي");
+    var shown = 0;
+    Object.keys(groups).forEach(function (name) {
+      PLATFORMS.forEach(function (p) {
+        var parts = [];
+        for (var i = 1; i <= 8; i++) if (groups[name][p.id + "|" + i] !== undefined) parts.push({ i: i, v: groups[name][p.id + "|" + i] });
+        if (parts.length < 2) return;
+        shown++;
+        var mx = Math.max.apply(null, parts.map(function (x) { return x.v; })) || 1;
+        card.appendChild(el("h3", null, name + " · " + p.name));
+        var worst = null;
+        parts.forEach(function (x, idx) {
+          var line = el("div", "a-cmp");
+          line.appendChild(el("span", "a-fl", "ج" + x.i));
+          var bar = el("span", "a-cmp-bar"); var f = document.createElement("i");
+          f.style.width = Math.max(3, x.v / mx * 100) + "%"; f.style.background = p.color; bar.appendChild(f); line.appendChild(bar);
+          var drop = "";
+          if (idx) { var pv = parts[idx - 1].v; if (pv > 0) { var ch = Math.round((x.v - pv) / pv * 100); drop = " (" + (ch > 0 ? "+" : "") + ch + "%)"; if (!worst || ch < worst.ch) worst = { ch: ch, i: x.i }; } }
+          line.appendChild(el("b", null, n(x.v) + drop));
+          card.appendChild(line);
+        });
+        if (worst && worst.ch < 0) card.appendChild(el("p", "a-tip-line", "أكبر نزول عند الجزء " + worst.i + " (" + worst.ch + "% عن اللي قبله)."));
+      });
+    });
+    if (!shown) card.appendChild(el("p", "a-note", "مفيش مسلسل منشور بأجزاء كفاية لسه."));
+    card.appendChild(el("p", "a-note", "الأجزاء الأحدث لسه بتجمع مشاهدات، فالنزول ممكن يكون وقت مش تسرّب. اقرأه كاتجاه."));
+    main.appendChild(card);
+  }
+
+  function raceCard(main) {
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "سباق أول 24 ساعة "));
+    insTag(card.firstChild, "مؤشر أولي");
+    var rows = [];
+    validVids().forEach(function (x) {
+      var age = (Date.now() - new Date(x.v.published).getTime()) / 3600000;
+      if (age < 0.5 || age > 24) return;
+      rows.push({ x: x, age: age, rate: (x.v.views || 0) / age });
+    });
+    var old = validVids().filter(function (x) { return (Date.now() - new Date(x.v.published).getTime()) / 3600000 > 24; });
+    var avg = old.length ? old.reduce(function (s, x) { return s + (x.v.views || 0); }, 0) / old.length : 0;
+    rows.sort(function (a, b) { return b.rate - a.rate; });
+    if (!rows.length) card.appendChild(el("p", "a-note", "مفيش فيديوهات عمرها أقل من 24 ساعة دلوقتي."));
+    var mx = rows.length ? rows[0].rate : 1;
+    rows.slice(0, 8).forEach(function (r) {
+      var row = el("div", "a-row");
+      var chip = el("span", "a-chipic"); chip.style.background = r.x.p.color; chip.style.color = "#fff"; chip.innerHTML = ICONS[r.x.p.id]; row.appendChild(chip);
+      var m = el("span", "a-row-m"); m.appendChild(el("b", null, cleanTitle(r.x.v.title)));
+      var bar = el("span", "a-cmp-bar"); var f = document.createElement("i"); f.style.width = Math.max(3, r.rate / mx * 100) + "%"; f.style.background = r.x.p.color; bar.appendChild(f); m.appendChild(bar);
+      m.appendChild(el("small", null, "عمره " + (r.age < 1 ? Math.round(r.age * 60) + " دقيقة" : Math.round(r.age) + " ساعة") + " · " + n(r.x.v.views || 0) + " مشاهدة"));
+      row.appendChild(m);
+      row.appendChild(el("span", "a-row-n", n(Math.round(r.rate)) + "/س"));
+      card.appendChild(row);
+    });
+    if (avg) card.appendChild(el("p", "a-tip-line", "متوسط الفيديو الأقدم من يوم: " + n(Math.round(avg)) + " مشاهدة إجمالا."));
+    card.appendChild(el("p", "a-note", "السرعة = المشاهدات ÷ عمر الفيديو بالساعة (متوسط من أول النشر، مش لحظي). لما لقطات الساعة 1 و6 و24 تتجمع هنرسمها بدقة."));
+    main.appendChild(card);
+  }
+
+  function donutCard(main) {
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "مين شايل النهارده؟ "));
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var tot = { tiktok: 0, youtube: 0, facebook: 0 };
+    deltas().forEach(function (x) { if (x.t >= today) tot[x.p] += x.d; });
+    var all = tot.tiktok + tot.youtube + tot.facebook;
+    if (!all) { card.appendChild(el("p", "a-note", "لسه مفيش مشاهدات جديدة اتسجلت النهارده.")); main.appendChild(card); return; }
+    var wrap = el("div", "a-donut");
+    var svg = svgEl("svg", { viewBox: "0 0 120 120", width: "130", height: "130" });
+    var C = 2 * Math.PI * 44, off = 0;
+    PLATFORMS.forEach(function (p) {
+      if (!tot[p.id]) return;
+      var len = tot[p.id] / all * C;
+      svg.appendChild(svgEl("circle", { cx: 60, cy: 60, r: 44, fill: "none", stroke: p.color, "stroke-width": 20, "stroke-dasharray": len + " " + (C - len), "stroke-dashoffset": -off, transform: "rotate(-90 60 60)" }));
+      off += len;
+    });
+    var t = svgEl("text", { x: 60, y: 66, "text-anchor": "middle", "font-size": 16, "font-weight": 800 }); t.textContent = compact(all); svg.appendChild(t);
+    wrap.appendChild(svg);
+    var lg = el("div", "a-donut-l");
+    PLATFORMS.forEach(function (p) {
+      var l = el("div", "a-cmp"); var chip = el("span", "a-chipic"); chip.style.background = p.color; chip.style.color = "#fff"; chip.innerHTML = ICONS[p.id]; l.appendChild(chip);
+      l.appendChild(el("b", null, Math.round(tot[p.id] / all * 100) + "% · +" + n(tot[p.id])));
+      lg.appendChild(l);
+    });
+    wrap.appendChild(lg); card.appendChild(wrap);
+    card.appendChild(el("p", "a-note", "حصة كل منصة من المشاهدات اللي اتضافت من أول النهارده (الفرق بين قراءات متتالية)."));
+    main.appendChild(card);
+  }
+
+  var STOP = { "من": 1, "في": 1, "على": 1, "ده": 1, "دي": 1, "ال": 1, "مع": 1, "لما": 1, "ما": 1, "لا": 1, "هو": 1, "هي": 1, "إلى": 1, "الى": 1, "عن": 1, "يا": 1, "إنت": 1, "انت": 1, "اللي": 1, "كل": 1, "بس": 1, "لو": 1, "كان": 1, "الجزء": 1, "جزء": 1, "خارج": 1, "النمط": 1, "original": 1, "sound": 1 };
+  function wordsCard(main) {
+    var w = {};
+    validVids().forEach(function (x) {
+      var seen = {};
+      cleanTitle(x.v.title).replace(/[^\u0621-\u064A ]/g, " ").split(/\s+/).forEach(function (t) {
+        if (t.length < 3 || STOP[t] || seen[t]) return; seen[t] = 1;
+        var o = w[t] = w[t] || { n: 0, s: 0 }; o.n++; o.s += x.v.views || 0;
+      });
+    });
+    var list = Object.keys(w).filter(function (k) { return w[k].n >= 2; }).map(function (k) { return { k: k, n: w[k].n, a: w[k].s / w[k].n }; }).sort(function (a, b) { return b.a - a.a; }).slice(0, 24);
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "كلمات العناوين اللي بتجيب مشاهدات "));
+    insTag(card.firstChild, "مؤشر أولي");
+    if (!list.length) card.appendChild(el("p", "a-note", "مفيش كلمة اتكررت في عنوانين أو أكتر لسه."));
+    var mx = list.length ? list[0].a : 1, cloud = el("div", "a-cloud");
+    list.forEach(function (x) {
+      var s = el("span", "a-word", x.k); s.style.fontSize = (12 + 14 * x.a / mx).toFixed(0) + "px";
+      s.style.background = "rgba(124,58,237," + (0.08 + 0.3 * x.a / mx).toFixed(2) + ")";
+      s.title = n(Math.round(x.a)) + " متوسط · " + x.n + " فيديو"; cloud.appendChild(s);
+    });
+    card.appendChild(cloud);
+    if (list.length) card.appendChild(el("p", "a-tip-line", "الأعلى: «" + list[0].k + "» بمتوسط " + n(Math.round(list[0].a)) + " مشاهدة في " + list[0].n + " فيديو."));
+    card.appendChild(el("p", "a-note", "حجم الكلمة = متوسط مشاهدات الفيديوهات اللي فيها. بنحسب بس الكلمات اللي ظهرت في عنوانين على الأقل، فالعينة صغيرة."));
+    main.appendChild(card);
+  }
+
+  function ratioCard(main) {
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "مشاهدات لكل متابع "));
+    var any = false;
+    PLATFORMS.forEach(function (p) {
+      var d = data[p.id]; if (!d) return;
+      var f = d.followers || d.subscribers || 0;
+      if (!f) return;
+      any = true;
+      var v = sum(d), r = v / f;
+      var row = el("div", "a-row");
+      var chip = el("span", "a-chipic"); chip.style.background = p.color; chip.style.color = "#fff"; chip.innerHTML = ICONS[p.id]; row.appendChild(chip);
+      var m = el("span", "a-row-m"); m.appendChild(el("b", null, p.name)); m.appendChild(el("small", null, n(v) + " مشاهدة ÷ " + n(f) + " متابع")); row.appendChild(m);
+      row.appendChild(el("span", "a-row-n", r.toFixed(1) + "×"));
+      card.appendChild(row);
+    });
+    if (!any) card.appendChild(el("p", "a-note", "لسه مفيش أرقام متابعين."));
+    card.appendChild(el("p", "a-note", "الرقم العالي = الوصول أكبر بكتير من جمهورك (انتشار). الواطي = جمهورك هو اللي بيتفرج أغلب الوقت. فيسبوك مش ظاهر لأن عدد المتابعين مش واصل لسه. المشاهدات هنا هي مجموع الفيديوهات الظاهرة في الحساب."));
+    main.appendChild(card);
+  }
+
+  function clockCard(main) {
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "ساعة اليوم: امتى بتيجي المشاهدات "));
+    insTag(card.firstChild, "مؤشر أولي");
+    var hr = []; for (var i = 0; i < 24; i++) hr.push(0);
+    var span = {};
+    deltas().forEach(function (x) { hr[x.t.getHours()] += x.d; span[dayKey(x.t)] = 1; });
+    var mx = Math.max.apply(null, hr);
+    if (!mx) { card.appendChild(el("p", "a-note", "لسه مفيش بيانات كفاية.")); main.appendChild(card); return; }
+    var svg = svgEl("svg", { viewBox: "-110 -110 220 220", width: "240", height: "240", "class": "a-clock" });
+    for (var h = 0; h < 24; h++) {
+      var a0 = (h / 24) * 2 * Math.PI - Math.PI / 2, a1 = ((h + 0.9) / 24) * 2 * Math.PI - Math.PI / 2;
+      var r0 = 26, r1 = 26 + 70 * hr[h] / mx;
+      var pth = "M" + (r0 * Math.cos(a0)).toFixed(1) + " " + (r0 * Math.sin(a0)).toFixed(1) + "L" + (r1 * Math.cos(a0)).toFixed(1) + " " + (r1 * Math.sin(a0)).toFixed(1) + "A" + r1.toFixed(1) + " " + r1.toFixed(1) + " 0 0 1 " + (r1 * Math.cos(a1)).toFixed(1) + " " + (r1 * Math.sin(a1)).toFixed(1) + "L" + (r0 * Math.cos(a1)).toFixed(1) + " " + (r0 * Math.sin(a1)).toFixed(1) + "Z";
+      svg.appendChild(svgEl("path", { d: pth, fill: hr[h] === mx ? "#ea580c" : "#0f766e", opacity: hr[h] ? 0.85 : 0.15 }));
+    }
+    [0, 6, 12, 18].forEach(function (h) {
+      var a = (h / 24) * 2 * Math.PI - Math.PI / 2;
+      var t = svgEl("text", { x: (102 * Math.cos(a)).toFixed(1), y: (102 * Math.sin(a) + 4).toFixed(1), "text-anchor": "middle", "font-size": 10, fill: "#666" }); t.textContent = h; svg.appendChild(t);
+    });
+    var wrap = el("div", "a-donut"); wrap.appendChild(svg); card.appendChild(wrap);
+    var top = hr.indexOf(mx);
+    card.appendChild(el("p", "a-tip-line", "أكتر ساعة وصلها مشاهدات لحد دلوقتي: " + top + ":00 (" + n(mx) + " مشاهدة)."));
+    card.appendChild(el("p", "a-note", "كل شريحة ساعة بتوقيت القاهرة، وطولها = المشاهدات اللي اتسجلت فيها (على " + Object.keys(span).length + " يوم بس). كل ما الأيام تزيد النمط يبقى أوضح."));
+    main.appendChild(card);
+  }
+
   function insightsScreen(main) {
     var hero = el("section", "a-hero");
     hero.style.background = "#7c3aed";
@@ -967,7 +1183,7 @@
     hero.appendChild(el("p", "a-hero-s", "أنماط من أرقامك. اللي عينته صغيرة متعلّم عليه «مؤشر أولي»."));
     main.appendChild(hero);
     if (!loaded().length) { main.appendChild(el("p", "a-err", "لسه بيحمّل…")); return; }
-    heatmapCard(main); sameStoryCard(main); styleCard(main); curvesCard(main);
+    heatmapCard(main); calendarCard(main); donutCard(main); clockCard(main); raceCard(main); funnelCard(main); ratioCard(main); wordsCard(main); sameStoryCard(main); styleCard(main); curvesCard(main);
   }
 
   /* ---- "اليوم" tab: weekly goal, daily summary, schedule, comments ---- */

@@ -114,3 +114,11 @@ body { background: #e9e4dc; font-family: -apple-system, "Segoe UI", Tahoma, "Not
 .a-goalbar { display: block; height: 14px; margin: 6px 0 2px; }
 .a-goal-l { font-weight: 700; font-size: 13px; margin: 2px 0 4px; }
 .a-tabs a { font-size: 10px; }
+.a-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; direction: rtl; }
+.a-cal-c { border-radius: 8px; background: rgba(0,0,0,.05); min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; }
+.a-cal-c small { opacity: .6; font-size: 9px; }
+.a-fl { width: 26px; font-size: 12px; font-weight: 700; opacity: .7; }
+.a-donut { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+.a-donut-l { display: flex; flex-direction: column; gap: 6px; }
+.a-cloud { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; line-height: 1.2; }
+.a-word { padding: 3px 9px; border-radius: 999px; font-weight: 700; }
