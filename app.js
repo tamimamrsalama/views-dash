@@ -607,6 +607,7 @@
     if (!all.length) return;
     var days = {};
     all.forEach(function (x) {
+      if (new Date(x.v.published) > new Date(Date.now() + 86400000)) return;
       var d = new Date(x.v.published); var k = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
       days[k] = days[k] || { day: d.getDate(), views: 0, k: k };
       days[k].views += x.v.views || 0;
@@ -834,6 +835,7 @@
     var days = {}, bands = {};
     function bandOf(h) { return h < 6 ? "الفجر" : h < 12 ? "الصبح" : h < 17 ? "الضهر" : "بالليل"; }
     all.forEach(function (x) {
+      if (new Date(x.v.published) > new Date(Date.now() + 86400000)) return;
       var d = new Date(x.v.published);
       var w = d.toLocaleDateString("ar-EG", { weekday: "long" });
       days[w] = days[w] || { n: 0, views: 0 };
