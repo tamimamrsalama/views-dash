@@ -1330,7 +1330,7 @@
     hero.appendChild(el("p", "a-hero-s", "أنماط من أرقامك. اللي عينته صغيرة متعلّم عليه «مؤشر أولي»."));
     main.appendChild(hero);
     if (!loaded().length) { main.appendChild(el("p", "a-err", "لسه بيحمّل…")); return; }
-    compareChartCard(main); fbDailyCard(main); bestHoursCard(main); engagementCard(main); heatmapCard(main); calendarCard(main); donutCard(main); clockCard(main); raceCard(main); funnelCard(main); ratioCard(main); wordsCard(main); sameStoryCard(main); styleCard(main); curvesCard(main);
+    engagementCard(main); heatmapCard(main); calendarCard(main); donutCard(main); clockCard(main); raceCard(main); funnelCard(main); ratioCard(main); wordsCard(main); sameStoryCard(main); styleCard(main); curvesCard(main);
   }
 
   /* ---- "اليوم" tab: weekly goal, daily summary, schedule, comments ---- */
@@ -1769,6 +1769,17 @@
     main.appendChild(dc);
   }
 
+  function compareScreen(main) {
+    var hero = el("section", "a-hero");
+    hero.style.background = "#0e7490";
+    hero.appendChild(el("p", "a-hero-ic", "⇄"));
+    hero.appendChild(el("p", "a-hero-l", "المنصات"));
+    hero.appendChild(el("p", "a-hero-s", "مقارنة بين المنصات، إجمالي فيسبوك اليومي، وأحسن ساعات النشر."));
+    main.appendChild(hero);
+    if (!loaded().length) { main.appendChild(el("p", "a-err", "لسه بيحمّل…")); return; }
+    compareChartCard(main); fbDailyCard(main); bestHoursCard(main);
+  }
+
   function todayScreen(main) {
     var hero = el("section", "a-hero");
     hero.style.background = "#ea580c";
@@ -1973,6 +1984,7 @@
     else if (r === "/insights") insightsScreen(main);
     else if (r === "/today") todayScreen(main);
     else if (r === "/plan") planScreen(main);
+    else if (r === "/compare") compareScreen(main);
     else if (r === "/archive") archiveScreen(main);
     else {
       var p = PLATFORMS.filter(function (x) { return "/" + x.id === r; })[0];
