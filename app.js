@@ -1467,7 +1467,7 @@
     if (!pl) return;
     var chip = el("span", "a-chipic"); chip.style.background = pl.color; chip.style.color = "#fff"; chip.innerHTML = ICONS[pid]; row.appendChild(chip);
   }
-  var STATUS_AR = { planned: "مخطّط", idea: "فكرة", scheduled: "مجدول", posted: "اتنشر", done: "تم", ready: "جاهز", draft: "مسودة", "needs decision": "محتاج قرار", "optional repost": "إعادة نشر اختيارية", "in production": "قيد الإنتاج" };
+  var STATUS_AR = { planned: "مخطّط", idea: "فكرة", scheduled: "مجدول", posted: "اتنشر", done: "تم", ready: "جاهز", draft: "مسودة", "needs decision": "محتاج قرار", "new story under selection": "قصة جديدة قيد الاختيار", "optional repost": "إعادة نشر اختيارية", "in production": "قيد الإنتاج" };
   var FORMAT_AR = { comedy: "كوميدي", series: "مسلسل", lesson: "درس", sequel: "جزء تاني", remix: "ريمكس" };
 
   function planForecastWeek(main, pl) {
@@ -1522,7 +1522,7 @@
           m.appendChild(el("small", null, "الفعلي: " + n(v) + " · " + tag));
         } else if (act) m.appendChild(el("small", null, "الفعلي: " + n(act.views || 0)));
         row.appendChild(m);
-        if (s.status === "needs decision") row.appendChild(el("span", "a-tag", "محتاج قرار"));
+        if (s.status === "needs decision" || s.status === "new story under selection") row.appendChild(el("span", "a-tag", STATUS_AR[s.status]));
         if (act) row.appendChild(el("span", "a-row-n", n(act.views || 0)));
         card.appendChild(row);
       });

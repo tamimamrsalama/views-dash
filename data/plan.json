@@ -452,33 +452,6 @@
    "basis": "recent TikTok standalone clips 280-490"
   },
   {
-   "date": "2026-12-05",
-   "platform": "TikTok",
-   "title": "المخزن الجزء 1",
-   "low": 600,
-   "expected": 1500,
-   "high": 3500,
-   "basis": "الوريثة parts on TikTok 661-3455"
-  },
-  {
-   "date": "2026-12-05",
-   "platform": "YouTube",
-   "title": "المخزن الجزء 1",
-   "low": 50,
-   "expected": 400,
-   "high": 1400,
-   "basis": "الوريثة parts on YouTube 46-1480"
-  },
-  {
-   "date": "2026-12-05",
-   "platform": "Facebook",
-   "title": "المخزن الجزء 1 (clip)",
-   "low": 300,
-   "expected": 600,
-   "high": 1400,
-   "basis": "الوريثة on Facebook 281-1425"
-  },
-  {
    "date": "2026-12-06",
    "platform": "Facebook",
    "title": "إنتي اللي طبختي؟ 2",
@@ -533,33 +506,6 @@
    "basis": "recent TikTok standalone clips 280-490"
   },
   {
-   "date": "2026-12-06",
-   "platform": "TikTok",
-   "title": "المخزن الجزء 2",
-   "low": 600,
-   "expected": 1500,
-   "high": 3500,
-   "basis": "الوريثة parts on TikTok 661-3455"
-  },
-  {
-   "date": "2026-12-06",
-   "platform": "YouTube",
-   "title": "المخزن الجزء 2",
-   "low": 50,
-   "expected": 400,
-   "high": 1400,
-   "basis": "الوريثة parts on YouTube 46-1480"
-  },
-  {
-   "date": "2026-12-06",
-   "platform": "Facebook",
-   "title": "المخزن الجزء 2 (clip)",
-   "low": 300,
-   "expected": 600,
-   "high": 1400,
-   "basis": "الوريثة on Facebook 281-1425"
-  },
-  {
    "date": "2026-12-07",
    "platform": "Facebook",
    "title": "ريمكس تاني أفضل كليب",
@@ -612,33 +558,6 @@
    "expected": 350,
    "high": 900,
    "basis": "recent TikTok standalone clips 280-490"
-  },
-  {
-   "date": "2026-12-07",
-   "platform": "TikTok",
-   "title": "المخزن الجزء 3",
-   "low": 600,
-   "expected": 1500,
-   "high": 3500,
-   "basis": "الوريثة parts on TikTok 661-3455"
-  },
-  {
-   "date": "2026-12-07",
-   "platform": "YouTube",
-   "title": "المخزن الجزء 3",
-   "low": 50,
-   "expected": 400,
-   "high": 1400,
-   "basis": "الوريثة parts on YouTube 46-1480"
-  },
-  {
-   "date": "2026-12-07",
-   "platform": "Facebook",
-   "title": "المخزن الجزء 3 (clip)",
-   "low": 300,
-   "expected": 600,
-   "high": 1400,
-   "basis": "الوريثة on Facebook 281-1425"
   }
  ],
  "trends": [
@@ -1026,25 +945,17 @@
    "date": "2026-12-05",
    "time": "21:00",
    "platform": "TikTok",
-   "title": "المخزن الجزء 1",
+   "title": "قصة جديدة",
    "format": "series",
-   "status": "needs decision"
+   "status": "new story under selection"
   },
   {
    "date": "2026-12-05",
    "time": "10:00",
    "platform": "YouTube",
-   "title": "المخزن الجزء 1 (Shorts)",
+   "title": "قصة جديدة (Shorts)",
    "format": "series",
-   "status": "needs decision"
-  },
-  {
-   "date": "2026-12-05",
-   "time": "15:00",
-   "platform": "Facebook",
-   "title": "المخزن الجزء 1 (clip مقتطف)",
-   "format": "series",
-   "status": "idea"
+   "status": "new story under selection"
   },
   {
    "date": "2026-12-06",
@@ -1098,25 +1009,17 @@
    "date": "2026-12-06",
    "time": "21:00",
    "platform": "TikTok",
-   "title": "المخزن الجزء 2",
+   "title": "قصة جديدة",
    "format": "series",
-   "status": "needs decision"
+   "status": "new story under selection"
   },
   {
    "date": "2026-12-06",
    "time": "10:00",
    "platform": "YouTube",
-   "title": "المخزن الجزء 2 (Shorts)",
+   "title": "قصة جديدة (Shorts)",
    "format": "series",
-   "status": "needs decision"
-  },
-  {
-   "date": "2026-12-06",
-   "time": "15:00",
-   "platform": "Facebook",
-   "title": "المخزن الجزء 2 (clip مقتطف)",
-   "format": "series",
-   "status": "idea"
+   "status": "new story under selection"
   },
   {
    "date": "2026-12-07",
@@ -1170,25 +1073,17 @@
    "date": "2026-12-07",
    "time": "21:00",
    "platform": "TikTok",
-   "title": "المخزن الجزء 3",
+   "title": "قصة جديدة",
    "format": "series",
-   "status": "needs decision"
+   "status": "new story under selection"
   },
   {
    "date": "2026-12-07",
    "time": "10:00",
    "platform": "YouTube",
-   "title": "المخزن الجزء 3 (Shorts)",
+   "title": "قصة جديدة (Shorts)",
    "format": "series",
-   "status": "needs decision"
-  },
-  {
-   "date": "2026-12-07",
-   "time": "15:00",
-   "platform": "Facebook",
-   "title": "المخزن الجزء 3 (clip مقتطف)",
-   "format": "series",
-   "status": "idea"
+   "status": "new story under selection"
   }
  ],
  "rules": [
