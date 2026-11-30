@@ -122,7 +122,7 @@
 
   function lineChart(points, keys) {
     // keys: [{id,label,color,width}]
-    var W = 340, H = 200, PADL = 34, PADR = 74, PADT = 12, PADB = 22;
+    var W = 340, H = 260, PADL = 34, PADR = 74, PADT = 14, PADB = 24;
     var wrap = el("div", "a-chart");
     wrap.setAttribute("dir", "ltr");
     if (points.length < 2) {
@@ -183,14 +183,14 @@
     var labs = keys.map(function (k) {
       return { k: k, y: Y(points[points.length - 1][k.id] || 0) };
     }).sort(function (a, b) { return a.y - b.y; });
-    labs.forEach(function (l) { l.y = Math.max(16, Math.min(H - PADB - 8, l.y)); });
+    labs.forEach(function (l) { l.y = Math.max(18, Math.min(H - PADB - 10, l.y)); });
     for (var i = 1; i < labs.length; i++) {
-      if (labs[i].y - labs[i - 1].y < 27) labs[i].y = labs[i - 1].y + 27;
+      if (labs[i].y - labs[i - 1].y < 40) labs[i].y = labs[i - 1].y + 40;
     }
-    if (labs.length && labs[labs.length - 1].y > H - PADB - 8) {
-      var over = labs[labs.length - 1].y - (H - PADB - 8);
+    if (labs.length && labs[labs.length - 1].y > H - PADB - 10) {
+      var over = labs[labs.length - 1].y - (H - PADB - 10);
       labs.forEach(function (l) { l.y -= over; });
-      labs.forEach(function (l) { l.y = Math.max(14, l.y); });
+      labs.forEach(function (l) { l.y = Math.max(16, l.y); });
     }
     labs.forEach(function (l) {
       var k = l.k;
