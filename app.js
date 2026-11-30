@@ -1336,6 +1336,83 @@
     main.appendChild(card);
   }
 
+  /* ---- alerts, best/worst, data health ---- */
+  var CADENCE_MIN = { tiktok: 15, youtube: 60, facebook: 60 };
+  function healthCard(main) {
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "صحة البيانات"));
+    PLATFORMS.forEach(function (p) {
+      var d = data[p.id];
+      var row = el("div", "a-row");
+      var chip = el("span", "a-chipic"); chip.style.background = p.color; chip.style.color = "#fff"; chip.innerHTML = ICONS[p.id]; row.appendChild(chip);
+      var m = el("span", "a-row-m"); m.appendChild(el("b", null, p.name));
+      var min = d && d.updated ? (Date.now() - new Date(d.updated).getTime()) / 60000 : null;
+      var late = min === null || min > CADENCE_MIN[p.id] * 2.5;
+      m.appendChild(el("small", null, min === null ? "مفيش قراءة" : "آخر قراءة " + ago(d.updated)));
+      row.appendChild(m);
+      var st = el("span", "a-row-n", late ? "متأخر" : "سليم"); st.style.color = late ? "#d93025" : "#0f766e"; st.style.direction = "rtl";
+      row.appendChild(st); card.appendChild(row);
+    });
+    card.appendChild(el("p", "a-note", "لو منصة اتأخرت أكتر من ضعفين ونص من ميعاد قراءتها، يبقى الأرقام فيها قديمة، مش إن المشاهدات وقفت."));
+    main.appendChild(card);
+  }
+
+  function alertsCard(main) {
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "تنبيهات"));
+    var items = [];
+    if (vhist && vhist.videos) {
+      Object.keys(vhist.videos).forEach(function (k) {
+        var e = vhist.videos[k], pts = (e.pts || []).slice().sort(function (a, b) { return a[0] - b[0]; });
+        if (pts.length < 3) return;
+        var last = pts[pts.length - 1], now = last[0];
+        var ref = pts.filter(function (q) { return q[0] <= now - 1800; });
+        var recent = ref.length ? ref[ref.length - 1] : null;
+        var first = pts[0];
+        if (recent && recent[0] > first[0] + 1800) {
+          var hrR = (last[0] - recent[0]) / 3600, gR = last[1] - recent[1];
+          var hrE = (recent[0] - first[0]) / 3600, gE = recent[1] - first[1];
+          if (gR >= 100 && hrR > 0 && hrE > 0 && (gR / hrR) >= 2 * (gE / hrE) + 20) items.push({ k: k, t: "🚀 قفزة", txt: "+" + n(gR) + " في آخر " + Math.round(hrR * 60) + " دقيقة (أسرع من معدله قبل كده)" });
+        }
+        var pub = e.published ? new Date(e.published).getTime() / 1000 : null;
+        var sixh = pts.filter(function (q) { return q[0] <= now - 6 * 3600; });
+        if (pub && now - pub > 86400 && sixh.length && last[1] - sixh[sixh.length - 1][1] === 0) items.push({ k: k, t: "⏸ واقف", txt: "ما زادش 6 ساعات أو أكتر (عمره أكتر من يوم)" });
+      });
+    }
+    items.slice(0, 8).forEach(function (it) {
+      var p = PLATFORMS.filter(function (x) { return x.id === it.k.split(":")[0]; })[0];
+      var e = vhist.videos[it.k];
+      var row = el("div", "a-row");
+      if (p) { var chip = el("span", "a-chipic"); chip.style.background = p.color; chip.style.color = "#fff"; chip.innerHTML = ICONS[p.id]; row.appendChild(chip); }
+      var m = el("span", "a-row-m"); m.appendChild(el("b", null, it.t + " " + cleanTitle(e.title))); m.appendChild(el("small", null, it.txt)); row.appendChild(m);
+      card.appendChild(row);
+    });
+    if (!items.length) card.appendChild(el("p", "a-note", "مفيش تنبيهات دلوقتي. بتظهر هنا لما فيديو يقفز أو يقف، وبتحتاج ساعات من القراءات المتتالية لكل فيديو (التسجيل بدأ النهارده)."));
+    main.appendChild(card);
+  }
+
+  function bestWorstCard(main) {
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "الأحسن والأضعف على كل منصة"));
+    var weekAgo = Date.now() - 7 * 86400000, any = false;
+    PLATFORMS.forEach(function (p) {
+      var vs = validVids().filter(function (x) { return x.p.id === p.id && new Date(x.v.published).getTime() >= weekAgo && (Date.now() - new Date(x.v.published).getTime()) > 6 * 3600000; })
+        .sort(function (a, b) { return (b.v.views || 0) - (a.v.views || 0); });
+      if (vs.length < 2) return;
+      any = true;
+      card.appendChild(el("h3", null, p.name));
+      [["الأحسن", vs[0]], ["الأضعف", vs[vs.length - 1]]].forEach(function (z) {
+        var row = el("div", "a-row");
+        var m = el("span", "a-row-m"); m.appendChild(el("b", null, z[0] + ": " + cleanTitle(z[1].v.title))); m.appendChild(el("small", null, fmtDate(z[1].v.published))); row.appendChild(m);
+        row.appendChild(el("span", "a-row-n", n(z[1].v.views || 0)));
+        card.appendChild(row);
+      });
+    });
+    if (!any) card.appendChild(el("p", "a-note", "مفيش فيديوهات كفاية."));
+    card.appendChild(el("p", "a-note", "آخر 7 أيام، والفيديوهات الأقدم من 6 ساعات بس عشان الجديد ما يتظلمش."));
+    main.appendChild(card);
+  }
+
   function todayScreen(main) {
     var hero = el("section", "a-hero");
     hero.style.background = "#ea580c";
@@ -1344,7 +1421,7 @@
     hero.appendChild(el("p", "a-hero-s", "ملخص النهارده، هدف الأسبوع، جدول النشر، والتعليقات."));
     main.appendChild(hero);
     if (!loaded().length) { main.appendChild(el("p", "a-err", "لسه بيحمّل…")); return; }
-    dailySummaryCard(main); weeklyGoalCard(main); scheduleCard(main); commentsCard(main);
+    alertsCard(main); dailySummaryCard(main); weeklyGoalCard(main); bestWorstCard(main); scheduleCard(main); commentsCard(main); healthCard(main);
   }
 
   function analyticsScreen(main) {
