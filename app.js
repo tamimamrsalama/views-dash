@@ -9,6 +9,7 @@
   var REFRESH_MS = 15 * 1000;
   var backfill = null;
   var vhist = null;
+  var extra = { schedule: null, comments: null, goals: null };
   var prevVals = {};
   var data = { tiktok: null, youtube: null, facebook: null };
   var history = null;
@@ -968,6 +969,162 @@
     heatmapCard(main); sameStoryCard(main); styleCard(main); curvesCard(main);
   }
 
+  /* ---- "اليوم" tab: weekly goal, daily summary, schedule, comments ---- */
+  function sameDay(iso, d) { var x = new Date(iso); return x.getFullYear() === d.getFullYear() && x.getMonth() === d.getMonth() && x.getDate() === d.getDate(); }
+  function followerSeries(g) {
+    var bf = (backfill && backfill.followers && backfill.followers[g.id]) || [];
+    var pts = bf.map(function (b) { var o = { t: b.t }; o[g.key] = b.v; return o; })
+      .concat(histPoints().filter(function (p) { return p[g.key] !== undefined; }));
+    var cur = data[g.id] ? (data[g.id].followers || data[g.id].subscribers || 0) : 0;
+    if (cur) { var co = { t: (data[g.id].updated || new Date().toISOString()) }; co[g.key] = cur; pts.push(co); }
+    return pts.sort(function (x, y) { return new Date(x.t) - new Date(y.t); }).map(function (p) { return { t: new Date(p.t).getTime(), v: p[g.key] }; });
+  }
+  function gainSince(series, since) {
+    if (series.length < 1) return null;
+    var before = series.filter(function (p) { return p.t <= since.getTime(); });
+    var base = before.length ? before[before.length - 1] : series[0];
+    var last = series[series.length - 1];
+    return { base: base, last: last, gain: last.v - base.v };
+  }
+
+  function weeklyGoalCard(main) {
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "هدف الأسبوع للمتابعين"));
+    var now = new Date();
+    var monday = new Date(now); monday.setHours(0, 0, 0, 0);
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    var daysLeft = Math.max(0, 7 - (now - monday) / 86400000);
+    var anyData = false;
+    GOALS.forEach(function (g) {
+      var s = followerSeries(g), r = gainSince(s, monday);
+      if (!r) return;
+      anyData = true;
+      var elapsedDays = Math.max(0.25, (r.last.t - r.base.t) / 86400000);
+      var pace = r.gain / elapsedDays;
+      var projGain = Math.max(0, Math.round(r.gain + pace * daysLeft));
+      var cfg = extra.goals && extra.goals.weekly_followers && extra.goals.weekly_followers[g.id];
+      var suggested = false, target = cfg;
+      if (!target) { target = Math.max(10, Math.ceil(projGain * 1.5 / 10) * 10); suggested = true; }
+      var pct = Math.min(100, Math.round(r.gain / target * 100));
+      card.appendChild(el("h3", null, g.label + " (دلوقتي " + n(r.last.v) + ")"));
+      var bar = el("span", "a-cmp-bar a-goalbar"); var f = document.createElement("i");
+      f.style.width = Math.max(2, pct) + "%"; f.style.background = PLATFORMS.filter(function (p) { return p.id === g.id; })[0].color; bar.appendChild(f);
+      card.appendChild(bar);
+      card.appendChild(el("p", "a-goal-l", "+" + n(r.gain) + " من " + n(target) + " (" + pct + "%) · " + (suggested ? "هدف مقترح" : "هدفك")));
+      var line = el("div", "a-tip"); line.appendChild(el("span", "a-tip-dot"));
+      var b = el("span", null);
+      b.textContent = (elapsedDays < 1 ? "العينة أقل من يوم، " : "") + "بمعدل " + pace.toFixed(1) + " متابع/يوم، نهاية الأسبوع غالبا +" + n(projGain) + ". " + (projGain >= target ? "قريب جدا من الهدف أو أعلى." : "ناقص تقريبا " + n(target - projGain) + " عن الهدف بالمعدل ده.") + " ";
+      b.appendChild(el("span", "a-tag", "توقّع"));
+      line.appendChild(b); card.appendChild(line);
+    });
+    if (!anyData) card.appendChild(el("p", "a-note", "لسه مفيش قراءات متابعين."));
+    card.appendChild(el("p", "a-note", "الأسبوع بيبدأ الاتنين. الهدف المقترح تقدير مني (١٫٥ ضعف المعدل الحالي) لحد ما تحدد رقمك. الحساب من أول قراءة حقيقية في الأسبوع."));
+    main.appendChild(card);
+  }
+
+  function dailySummaryCard(main) {
+    var card = el("section", "a-card");
+    var today = new Date();
+    card.appendChild(el("h2", null, "ملخص النهارده"));
+    var vs = validVids();
+    var todays = vs.filter(function (x) { return sameDay(x.v.published, today); }).sort(function (a, b) { return b.v.views - a.v.views; });
+    var older = vs.filter(function (x) { return !sameDay(x.v.published, today); });
+    var oldAvg = older.length ? older.reduce(function (s, x) { return s + (x.v.views || 0); }, 0) / older.length : 0;
+    var mid = new Date(today); mid.setHours(0, 0, 0, 0);
+    var pts = histPoints();
+    var statItems = [];
+    if (pts.length >= 2) {
+      var r = gainSince(pts.map(function (p) { return { t: new Date(p.t).getTime(), v: p.total }; }), mid);
+      if (r) statItems.push(["+" + n(Math.max(0, r.gain)), "مشاهدات زيادة النهارده"]);
+    }
+    GOALS.forEach(function (g) {
+      var r2 = gainSince(followerSeries(g), mid);
+      if (r2) statItems.push(["+" + n(Math.max(0, r2.gain)), g.label + " النهارده"]);
+    });
+    statItems.push([String(todays.length), "فيديو اتنشر النهارده"]);
+    card.appendChild(statCard(statItems));
+    if (todays.length) {
+      card.appendChild(el("h3", null, "اللي اتنشر النهارده"));
+      todays.forEach(function (x) {
+        var row = el("div", "a-row");
+        var chip = el("span", "a-chipic"); chip.style.background = x.p.color; chip.style.color = "#fff"; chip.innerHTML = ICONS[x.p.id];
+        row.appendChild(chip);
+        var m = el("span", "a-row-m"); m.appendChild(el("b", null, x.v.title)); m.appendChild(el("small", null, x.p.name + " · " + fmtTime(x.v.published)));
+        row.appendChild(m);
+        var nm = el("span", "a-row-n2"); nm.appendChild(el("b", null, n(x.v.views)));
+        var ratio = oldAvg ? x.v.views / oldAvg : 0;
+        nm.appendChild(el("small", null, oldAvg ? (ratio >= 1 ? "فوق" : "تحت") + " المتوسط (" + n(Math.round(oldAvg)) + ")" : ""));
+        row.appendChild(nm);
+        card.appendChild(row);
+      });
+      var top = todays[0];
+      var line = el("div", "a-tip"); line.appendChild(el("span", "a-tip-dot"));
+      var b = el("span", null);
+      b.textContent = "أنجح فيديو النهارده: «" + top.v.title + "» على " + top.p.name + " بـ " + n(top.v.views) + " مشاهدة. " + (oldAvg ? (top.v.views >= oldAvg ? "أعلى من متوسط الفيديوهات الأقدم." : "لسه أقل من متوسط الفيديوهات الأقدم، والفيديو الجديد محتاج وقت.") : "") + " ";
+      b.appendChild(el("span", "a-tag", "من أرقامك"));
+      line.appendChild(b); card.appendChild(line);
+    } else card.appendChild(el("p", "a-note", "لسه مفيش فيديو اتنشر النهارده."));
+    card.appendChild(el("p", "a-note", "الفيديوهات الجديدة بتبدأ بمشاهدات قليلة، فمقارنتها بالمتوسط في أول ساعات مش حكم."));
+    main.appendChild(card);
+  }
+
+  function scheduleCard(main) {
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "جدول النشر"));
+    var s = extra.schedule;
+    if (!s || !s.items || !s.items.length) {
+      card.appendChild(el("p", "a-note", "لسه الجدول مش متغذّي. لما فريق الإنتاج يبعت مواعيد الأجزاء الجاية هتظهر هنا مع عدد الأجزاء الاحتياطي الجاهزة."));
+      if (s && s.reserve_ready != null) card.appendChild(el("p", "a-tip-line", "أجزاء احتياطي جاهزة: " + s.reserve_ready));
+      main.appendChild(card); return;
+    }
+    if (s.reserve_ready != null) card.appendChild(el("p", "a-tip-line", "أجزاء احتياطي جاهزة: " + s.reserve_ready));
+    s.items.slice().sort(function (a, b) { return new Date(a.when) - new Date(b.when); }).forEach(function (it) {
+      var row = el("div", "a-row");
+      var pl = PLATFORMS.filter(function (p) { return p.id === it.platform; })[0];
+      if (pl) { var chip = el("span", "a-chipic"); chip.style.background = pl.color; chip.style.color = "#fff"; chip.innerHTML = ICONS[pl.id]; row.appendChild(chip); }
+      var m = el("span", "a-row-m"); m.appendChild(el("b", null, it.title || ""));
+      m.appendChild(el("small", null, fmtDate(it.when) + " · " + fmtTime(it.when)));
+      row.appendChild(m);
+      row.appendChild(el("span", "a-row-n", it.status || ""));
+      card.appendChild(row);
+    });
+    if (s.updated) card.appendChild(el("p", "a-note", "آخر تحديث للجدول " + ago(s.updated) + "."));
+    main.appendChild(card);
+  }
+
+  function commentsCard(main) {
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "آخر تعليقات تيك توك"));
+    var c = extra.comments;
+    if (!c || !c.items || !c.items.length) {
+      card.appendChild(el("p", "a-note", "لسه التعليقات مش متغذّية. لما تتسجّل هتظهر هنا (من غير أسماء أصحابها لأن الصفحة عامة) مع علامة اتردّ عليه ولا لأ."));
+      main.appendChild(card); return;
+    }
+    var replied = c.items.filter(function (i) { return i.replied; }).length;
+    card.appendChild(el("p", "a-tip-line", "اتردّ على " + replied + " من " + c.items.length));
+    c.items.slice(0, 12).forEach(function (i) {
+      var d = el("div", "a-tip"); d.appendChild(el("span", "a-tip-dot"));
+      var b = el("span", null); b.textContent = "«" + (i.text || "") + "» ";
+      if (i.video) b.appendChild(el("small", null, " على: " + i.video + " "));
+      b.appendChild(el("span", "a-tag", i.replied ? "اتردّ" : "لسه"));
+      if (i.replied && i.reply) { b.appendChild(document.createElement("br")); b.appendChild(el("small", null, "الرد: " + i.reply)); }
+      d.appendChild(b); card.appendChild(d);
+    });
+    if (c.updated) card.appendChild(el("p", "a-note", "آخر تحديث " + ago(c.updated) + "."));
+    main.appendChild(card);
+  }
+
+  function todayScreen(main) {
+    var hero = el("section", "a-hero");
+    hero.style.background = "#ea580c";
+    hero.appendChild(el("p", "a-hero-ic", "☀"));
+    hero.appendChild(el("p", "a-hero-l", "اليوم"));
+    hero.appendChild(el("p", "a-hero-s", "ملخص النهارده، هدف الأسبوع، جدول النشر، والتعليقات."));
+    main.appendChild(hero);
+    if (!loaded().length) { main.appendChild(el("p", "a-err", "لسه بيحمّل…")); return; }
+    dailySummaryCard(main); weeklyGoalCard(main); scheduleCard(main); commentsCard(main);
+  }
+
   function analyticsScreen(main) {
     var plats = loaded();
     var hero = el("section", "a-hero");
@@ -1159,6 +1316,7 @@
     if (r === "/") overview(main);
     else if (r === "/analytics") analyticsScreen(main);
     else if (r === "/insights") insightsScreen(main);
+    else if (r === "/today") todayScreen(main);
     else {
       var p = PLATFORMS.filter(function (x) { return "/" + x.id === r; })[0];
       if (p) platformScreen(main, p);
@@ -1184,6 +1342,14 @@
         .then(function (j) { history = j; })
         .catch(function () { history = null; })
     );
+    ["schedule", "comments", "goals"].forEach(function (nm) {
+      jobs.push(
+        fetch("data/" + nm + ".json?ts=" + Date.now(), { cache: "no-store" })
+          .then(function (r) { if (!r.ok) throw new Error(nm); return r.json(); })
+          .then(function (j) { extra[nm] = j; })
+          .catch(function () {})
+      );
+    });
     jobs.push(
       fetch("data/videos_history.json?ts=" + Date.now(), { cache: "no-store" })
         .then(function (r) { if (!r.ok) throw new Error("v"); return r.json(); })
