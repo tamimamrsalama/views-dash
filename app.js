@@ -583,10 +583,6 @@
   }
 
   function load() {
-    var btn = document.getElementById("refresh");
-    var lbl = document.getElementById("refresh-label");
-    btn.disabled = true;
-    lbl.textContent = "جاري…";
     failed = [];
     var jobs = PLATFORMS.map(function (p) {
       return fetch("data/" + p.id + ".json?ts=" + Date.now(), { cache: "no-store" })
@@ -602,8 +598,6 @@
     );
     return Promise.all(jobs).then(function () {
       lastLoad = new Date();
-      btn.disabled = false;
-      lbl.textContent = "تحديث";
       render();
     });
   }
@@ -616,7 +610,6 @@
     if (s && ICONS[id]) s.innerHTML = ICONS[id];
   });
 
-  document.getElementById("refresh").addEventListener("click", function () { load(); });
   window.addEventListener("hashchange", render);
   load();
   setInterval(load, REFRESH_MS);
