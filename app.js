@@ -605,7 +605,7 @@
 
     // ---- timing analysis ----
     var days = {}, bands = {};
-    function bandOf(h) { return h < 6 ? "الفجر (١٢-٦)" : h < 12 ? "الصبح (٦-١٢)" : h < 17 ? "الضهر (١٢-٥)" : "بالليل (٥-١٢)"; }
+    function bandOf(h) { return h < 6 ? "الفجر" : h < 12 ? "الصبح" : h < 17 ? "الضهر" : "بالليل"; }
     all.forEach(function (x) {
       var d = new Date(x.v.published);
       var w = d.toLocaleDateString("ar-EG", { weekday: "long" });
