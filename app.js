@@ -764,7 +764,7 @@
         if (hrs >= 6) rate = (pts[pts.length - 1][g.key] - pts[0][g.key]) / hrs * 24;
       }
       if (rate === null) msg += "محتاجين ٦ ساعات تسجيل على الأقل عشان نحسب معدل النمو (لسه ما فيش قراءات أقدم).";
-      else if (bp.length) msg += "(معدل من " + bp.length + " قراءة قديمة حقيقية + السجل الحالي) ";
+      else if (bp.length && rate > 0) { msg += "(معدل من قراءة قديمة حقيقية + الرقم الحالي، عينة قصيرة فالتوقع تقريبي جدا) "; if (true) { var days0 = (g.goal - cur) / rate; var dt0 = new Date(Date.now() + days0 * 86400000); msg += "بمعدل " + rate.toFixed(1) + " متابع/يوم هتوصل تقريبا " + (days0 > 3650 ? "بعد أكتر من ١٠ سنين" : fmtDate(dt0.toISOString()) + " " + dt0.getFullYear() + " (بعد " + Math.round(days0) + " يوم)") + "."; } }
       else if (rate <= 0) msg += "المعدل الحالي صفر، مفيش توقّع لسه.";
       else {
         var days = (g.goal - cur) / rate;
