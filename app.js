@@ -103,88 +103,142 @@
   }
 
   /* ---- time-series chart (SVG, hand-rolled) ---- */
+  var ICON_PATH = {
+    tiktok: "M16.6 3c.4 2 1.9 3.6 4 3.9v3c-1.6 0-3-.5-4-1.3v6.9A6.1 6.1 0 1 1 10.4 9.3c.3 0 .7 0 1 .1v3.2a3 3 0 1 0 2.1 2.8V3h3.1z",
+    youtube: "M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8c1.6.4 7.8.4 7.8.4s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15.2V8.8L15.5 12 10 15.2z",
+    facebook: "M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 22 12z",
+    total: "M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z"
+  };
+
   function histPoints() {
     return (history && history.points && history.points.length) ? history.points : [];
   }
 
+  function compact(v) {
+    if (v >= 1000000) return (Math.round(v / 100000) / 10) + "M";
+    if (v >= 1000) return (Math.round(v / 100) / 10) + "k";
+    return String(Math.round(v));
+  }
+
   function lineChart(points, keys) {
     // keys: [{id,label,color,width}]
-    var W = 340, H = 150, PADL = 6, PADR = 6, PADT = 8, PADB = 16;
+    var W = 340, H = 200, PADL = 34, PADR = 74, PADT = 12, PADB = 22;
     var wrap = el("div", "a-chart");
     wrap.setAttribute("dir", "ltr");
     if (points.length < 2) {
       wrap.appendChild(el("p", "a-note", "الرسم البياني هيبدأ يتجمّع مع الوقت (لسه محتاج نقطتين بيانات)."));
       return wrap;
     }
+    var NS = "http://www.w3.org/2000/svg";
     var ts = points.map(function (p) { return new Date(p.t).getTime(); });
     var t0 = ts[0], t1 = ts[ts.length - 1];
     var max = 1;
     points.forEach(function (p) {
       keys.forEach(function (k) { if ((p[k.id] || 0) > max) max = p[k.id]; });
     });
-    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    var svg = document.createElementNS(NS, "svg");
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     svg.setAttribute("width", "100%");
-    svg.setAttribute("height", "100%");
     function X(t) { return PADL + (t1 === t0 ? 0 : ((t - t0) / (t1 - t0)) * (W - PADL - PADR)); }
     function Y(v) { return PADT + (1 - v / max) * (H - PADT - PADB); }
-    // grid: 3 horizontal lines
-    for (var g = 1; g <= 3; g++) {
-      var gy = PADT + (g / 4) * (H - PADT - PADB);
-      var line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    function txt(x, y, anchor, size, fill, weight, str) {
+      var t = document.createElementNS(NS, "text");
+      t.setAttribute("x", x); t.setAttribute("y", y);
+      t.setAttribute("text-anchor", anchor);
+      t.setAttribute("font-size", size);
+      t.setAttribute("fill", fill);
+      if (weight) t.setAttribute("font-weight", weight);
+      t.textContent = str;
+      svg.appendChild(t);
+    }
+    // grid + y labels (big)
+    for (var g = 0; g <= 3; g++) {
+      var gv = max * g / 3, gy = Y(gv);
+      var line = document.createElementNS(NS, "line");
       line.setAttribute("x1", PADL); line.setAttribute("x2", W - PADR);
       line.setAttribute("y1", gy); line.setAttribute("y2", gy);
-      line.setAttribute("stroke", "rgba(0,0,0,.07)");
+      line.setAttribute("stroke", "rgba(0,0,0,.08)");
       svg.appendChild(line);
+      txt(PADL - 5, gy + 4, "end", 11, "rgba(0,0,0,.55)", null, compact(gv));
     }
+    // series
     keys.forEach(function (k) {
       var d = points.map(function (p, i) {
         return (i ? "L" : "M") + X(ts[i]).toFixed(1) + " " + Y(p[k.id] || 0).toFixed(1);
       }).join(" ");
-      var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      var path = document.createElementNS(NS, "path");
       path.setAttribute("d", d);
       path.setAttribute("fill", "none");
       path.setAttribute("stroke", k.color);
-      path.setAttribute("stroke-width", k.width || 2);
+      path.setAttribute("stroke-width", k.width || 2.8);
       path.setAttribute("stroke-linecap", "round");
       path.setAttribute("stroke-linejoin", "round");
       svg.appendChild(path);
-      // last point dot
-      var c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      var c = document.createElementNS(NS, "circle");
       c.setAttribute("cx", X(t1)); c.setAttribute("cy", Y(points[points.length - 1][k.id] || 0));
-      c.setAttribute("r", 2.6); c.setAttribute("fill", k.color);
+      c.setAttribute("r", 4); c.setAttribute("fill", k.color);
       svg.appendChild(c);
     });
-    // axis labels
-    var lbl1 = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    lbl1.setAttribute("x", PADL); lbl1.setAttribute("y", H - 3);
-    lbl1.setAttribute("font-size", "9"); lbl1.setAttribute("fill", "rgba(0,0,0,.5)");
-    lbl1.textContent = fmtTime(points[0].t);
-    svg.appendChild(lbl1);
-    var lbl2 = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    lbl2.setAttribute("x", W - PADR); lbl2.setAttribute("y", H - 3);
-    lbl2.setAttribute("text-anchor", "end");
-    lbl2.setAttribute("font-size", "9"); lbl2.setAttribute("fill", "rgba(0,0,0,.5)");
-    lbl2.textContent = fmtTime(points[points.length - 1].t);
-    svg.appendChild(lbl2);
-    var lbl3 = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    lbl3.setAttribute("x", W - PADR); lbl3.setAttribute("y", PADT + 2);
-    lbl3.setAttribute("text-anchor", "end");
-    lbl3.setAttribute("font-size", "9"); lbl3.setAttribute("fill", "rgba(0,0,0,.5)");
-    lbl3.textContent = n(max);
-    svg.appendChild(lbl3);
+    // end labels: icon chip + value + name, spread so they never overlap
+    var labs = keys.map(function (k) {
+      return { k: k, y: Y(points[points.length - 1][k.id] || 0) };
+    }).sort(function (a, b) { return a.y - b.y; });
+    labs.forEach(function (l) { l.y = Math.max(16, Math.min(H - PADB - 8, l.y)); });
+    for (var i = 1; i < labs.length; i++) {
+      if (labs[i].y - labs[i - 1].y < 27) labs[i].y = labs[i - 1].y + 27;
+    }
+    if (labs.length && labs[labs.length - 1].y > H - PADB - 8) {
+      var over = labs[labs.length - 1].y - (H - PADB - 8);
+      labs.forEach(function (l) { l.y -= over; });
+      labs.forEach(function (l) { l.y = Math.max(14, l.y); });
+    }
+    labs.forEach(function (l) {
+      var k = l.k;
+      var lastVal = points[points.length - 1][k.id] || 0;
+      var cx = W - PADR + 13;
+      // connector from line end to chip when spread moved it
+      var cy0 = Y(lastVal);
+      if (Math.abs(cy0 - l.y) > 4) {
+        var conn = document.createElementNS(NS, "line");
+        conn.setAttribute("x1", X(t1) + 5); conn.setAttribute("y1", cy0);
+        conn.setAttribute("x2", cx - 10); conn.setAttribute("y2", l.y);
+        conn.setAttribute("stroke", k.color); conn.setAttribute("stroke-width", "1");
+        conn.setAttribute("opacity", ".45");
+        svg.appendChild(conn);
+      }
+      var chip = document.createElementNS(NS, "circle");
+      chip.setAttribute("cx", cx); chip.setAttribute("cy", l.y);
+      chip.setAttribute("r", 9); chip.setAttribute("fill", k.color);
+      svg.appendChild(chip);
+      var gi = document.createElementNS(NS, "g");
+      gi.setAttribute("transform", "translate(" + (cx - 7.5) + "," + (l.y - 7.5) + ") scale(0.625)");
+      var ip = document.createElementNS(NS, "path");
+      ip.setAttribute("d", ICON_PATH[k.id] || ICON_PATH.total);
+      ip.setAttribute("fill", "#fff");
+      gi.appendChild(ip);
+      svg.appendChild(gi);
+      txt(cx + 14, l.y - 1, "start", 13, k.color, "700", n(lastVal));
+      txt(cx + 14, l.y + 12, "start", 10, k.color, null, k.label);
+    });
+    // x-axis time labels (big)
+    txt(PADL, H - 4, "start", 11, "rgba(0,0,0,.55)", null, fmtTime(points[0].t));
+    txt(W - PADR, H - 4, "end", 11, "rgba(0,0,0,.55)", null, fmtTime(points[points.length - 1].t));
     wrap.appendChild(svg);
     return wrap;
   }
 
   function legend(keys) {
-    var l = el("div", "a-legend");
+    var l = el("div", "a-legend a-legend-lg");
     keys.forEach(function (k) {
       var it = el("span", "a-legend-i");
-      var dot = document.createElement("i");
-      dot.style.background = k.color;
-      it.appendChild(dot);
-      it.appendChild(document.createTextNode(k.label));
+      var chip = el("span", "a-legend-chip");
+      chip.style.background = k.color;
+      chip.style.color = "#fff";
+      chip.innerHTML = ICONS[k.id === "total" ? "home" : k.id];
+      it.appendChild(chip);
+      var name = el("b", null, k.label);
+      name.style.color = k.color;
+      it.appendChild(name);
       l.appendChild(it);
     });
     return l;
@@ -243,8 +297,8 @@
     var pts = histPoints();
     var chartCard = el("section", "a-card");
     chartCard.appendChild(el("h2", null, "المشاهدات مع الوقت"));
-    var keys = [{ id: "total", label: "الإجمالي", color: "#0f766e", width: 2.6 }]
-      .concat(PLATFORMS.map(function (p) { return { id: p.id, label: p.name, color: p.color, width: 1.6 }; }));
+    var keys = [{ id: "total", label: "الإجمالي", color: "#0f766e", width: 3.4 }]
+      .concat(PLATFORMS.map(function (p) { return { id: p.id, label: p.name, color: p.color, width: 2.8 }; }));
     chartCard.appendChild(lineChart(pts, keys));
     chartCard.appendChild(legend(keys));
     main.appendChild(chartCard);
@@ -342,7 +396,7 @@
     var pts = histPoints();
     var chartCard = el("section", "a-card");
     chartCard.appendChild(el("h2", null, p.name + " مع الوقت"));
-    chartCard.appendChild(lineChart(pts, [{ id: p.id, label: p.name, color: p.color, width: 2.4 }]));
+    chartCard.appendChild(lineChart(pts, [{ id: p.id, label: p.name, color: p.color, width: 3.2 }]));
     main.appendChild(chartCard);
 
     var card = el("section", "a-card");
