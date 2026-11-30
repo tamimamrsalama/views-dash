@@ -6,7 +6,7 @@
     { id: "youtube", name: "يوتيوب", handle: "@khareg.elnamat", color: "#d93025", note: "الأرقام من يوتيوب الرسمي وممكن تتأخر ساعات أحيانا." },
     { id: "facebook", name: "فيسبوك", handle: "يوم عادى", color: "#1a73e8", note: "من Business Suite، بيتحدث كل ساعة." }
   ];
-  var REFRESH_MS = 30 * 1000;
+  var REFRESH_MS = 15 * 1000;
   var backfill = null;
   var prevVals = {};
   var data = { tiktok: null, youtube: null, facebook: null };
