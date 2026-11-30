@@ -1178,6 +1178,7 @@
   /* ---- engagement (uses likes/comments/shares/saves when a worker supplies them) ---- */
   function eng(v) {
     var f = ["likes", "comments", "shares", "saves"], tot = 0, has = false;
+    if ((v.likes === undefined || v.likes === null) && v.reactions != null) { tot += v.reactions; has = true; }
     f.forEach(function (k) { if (v[k] !== undefined && v[k] !== null) { has = true; tot += v[k]; } });
     return has ? tot : null;
   }
@@ -1188,7 +1189,7 @@
     PLATFORMS.forEach(function (p) {
       var d = data[p.id]; if (!d) return;
       var tot = { likes: 0, comments: 0, shares: 0, saves: 0 }, seen = { likes: 0, comments: 0, shares: 0, saves: 0 };
-      d.videos.forEach(function (v) { Object.keys(tot).forEach(function (k) { if (v[k] !== undefined && v[k] !== null) { tot[k] += v[k]; seen[k]++; } }); });
+      d.videos.forEach(function (v) { Object.keys(tot).forEach(function (k) { var val = (k === "likes" && (v.likes === undefined || v.likes === null)) ? v.reactions : v[k]; if (val !== undefined && val !== null) { tot[k] += val; seen[k]++; } }); });
       var parts = [["likes", "إعجاب"], ["comments", "تعليق"], ["shares", "مشاركة"], ["saves", "حفظ"]].filter(function (x) { return seen[x[0]]; });
       if (!parts.length) return;
       any = true;
