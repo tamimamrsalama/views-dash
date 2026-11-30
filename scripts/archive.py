@@ -148,3 +148,42 @@ for key, e in vh.get("videos", {}).items():
 save(vpath, vp)
 save(os.path.join(ARC, "videos.json"), reg)
 print("archived videos:", len(V))
+
+
+# ---- weekly summary snapshot, written once on each Sunday (Cairo) and never changed ----
+def weekly():
+    nowc = datetime.now(CAIRO)
+    if nowc.weekday() != 6 and not os.environ.get("FORCE_WEEKLY"):
+        return
+    key = nowc.strftime("%Y-%m-%d")
+    path = os.path.join(ARC, "weekly.json")
+    w = load(path, {"weeks": {}})
+    if key in w["weeks"]:
+        return
+    pts = hist.get("points", [])
+    cut = time.time() - 7 * 86400
+    win = [p for p in pts if datetime.fromisoformat(p["t"].replace("Z", "+00:00")).timestamp() >= cut]
+    gained = {}
+    if len(win) >= 2:
+        for pl in ("tiktok", "youtube", "facebook"):
+            if win[0].get(pl) is not None and win[-1].get(pl) is not None:
+                gained[pl] = win[-1][pl] - win[0][pl]
+    fol = {}
+    for k in ("tiktok_followers", "youtube_subscribers", "facebook_followers"):
+        ser = [p[k] for p in win if p.get(k) is not None]
+        if len(ser) >= 2:
+            fol[k] = ser[-1] - ser[0]
+    posts = []
+    for k, e in V.items():
+        try:
+            pub = datetime.fromisoformat(e.get("published", "")).timestamp()
+        except Exception:
+            continue
+        if pub >= cut and pub <= time.time() + 86400:
+            posts.append({"platform": e["platform"], "title": e.get("title", ""), "views": (e.get("last") or {}).get("views", 0)})
+    posts.sort(key=lambda p: -p["views"])
+    w["weeks"][key] = {"from": datetime.fromtimestamp(cut, CAIRO).strftime("%Y-%m-%d"), "views_gained": gained, "followers_gained": fol, "top_posts": posts[:5], "weakest": posts[-3:] if len(posts) > 5 else [], "posts": len(posts), "first_reading": win[0]["t"] if win else None}
+    save(path, w)
+
+
+weekly()
