@@ -86,3 +86,9 @@ body { background: #e9e4dc; font-family: -apple-system, "Segoe UI", Tahoma, "Not
 .a-dayrow { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: 14px; }
 .a-dayrow.best { font-weight: 700; color: #0f766e; }
 .a-card h3 { margin: 12px 0 4px; font-size: 13px; opacity: .6; }
+
+.a-alert-new { background: #fff7d6; border-radius: 12px; padding: 10px 12px; font-weight: 700; margin: 6px 0; }
+.a-cmp { display: flex; align-items: center; gap: 8px; margin: 5px 0; direction: rtl; }
+.a-cmp-bar { flex: 1; height: 10px; background: rgba(0,0,0,.06); border-radius: 999px; overflow: hidden; display: block; }
+.a-cmp-bar i { display: block; height: 100%; border-radius: 999px; }
+.a-cmp b { min-width: 58px; text-align: left; font-size: 13px; }

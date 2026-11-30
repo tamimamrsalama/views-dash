@@ -22,8 +22,21 @@ tt = views("tiktok.json")
 yt = views("youtube.json")
 fb = views("facebook.json")
 
+def field(name, key):
+    try:
+        with open(os.path.join(DATA, name), encoding="utf-8") as f:
+            return json.load(f).get(key)
+    except Exception:
+        return None
+
+
 now = datetime.now(timezone.utc).isoformat(timespec="seconds")
 point = {"t": now, "tiktok": tt, "youtube": yt, "facebook": fb, "total": tt + yt + fb}
+tf, ys = field("tiktok.json", "followers"), field("youtube.json", "subscribers")
+if tf is not None:
+    point["tiktok_followers"] = tf
+if ys is not None:
+    point["youtube_subscribers"] = ys
 
 path = os.path.join(DATA, "history.json")
 if os.path.exists(path):
