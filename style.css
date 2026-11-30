@@ -51,7 +51,7 @@ body { background: #e9e4dc; font-family: -apple-system, "Segoe UI", Tahoma, "Not
 .a-vb-track i { display: block; height: 100%; border-radius: 99px; }
 .a-vb small { font-size: 11px; opacity: .55; }
 .a-foot { margin: 2px 0 0; font-size: 11px; opacity: .55; text-align: center; }
-.a-tabs { flex: none; display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 8px 10px; background: #fff; border-top: 1px solid rgba(0,0,0,.07); position: sticky; bottom: 0; }
+.a-tabs { flex: none; display: grid; grid-template-columns: repeat(6, 1fr); padding: 8px 8px 10px; background: #fff; border-top: 1px solid rgba(0,0,0,.07); position: sticky; bottom: 0; }
 .a-tabs a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 0; border-radius: 14px; font-size: 11px; text-decoration: none; color: inherit; opacity: .55; }
 .a-tabs a span { font-size: 18px; line-height: 1.2; }
 .a-tabs a[aria-current="page"] { background: #e3f1ef; color: #0f766e; opacity: 1; font-weight: 700; }
@@ -98,3 +98,15 @@ body { background: #e9e4dc; font-family: -apple-system, "Segoe UI", Tahoma, "Not
 .a-arrow { font-size: 12px; font-weight: 700; margin-inline-start: 6px; padding: 1px 7px; border-radius: 999px; background: rgba(255,255,255,.9); }
 .a-arrow.up { color: #15803d; } .a-arrow.down { color: #b91c1c; }
 .flash-up { text-shadow: 0 0 10px rgba(74,222,128,.9); } .flash-down { text-shadow: 0 0 10px rgba(248,113,113,.9); }
+
+.a-heat { display: grid; grid-template-columns: 52px repeat(4, 1fr); gap: 4px; margin: 10px 0; direction: rtl; }
+.a-heat-h { font-size: 11px; opacity: .65; display: flex; align-items: center; justify-content: center; text-align: center; }
+.a-heat-c { border-radius: 8px; min-height: 42px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; background: rgba(0,0,0,.04); }
+.a-heat-c b { font-size: 12px; } .a-heat-c small { font-size: 9px; opacity: .85; }
+.a-heat-c.best { outline: 2px solid #f59e0b; }
+.a-tip-line { font-weight: 700; color: #0f766e; margin: 6px 0; }
+.a-cmp-l { min-width: 84px; font-size: 11px; opacity: .7; }
+.a-curve { padding: 8px 0; border-top: 1px dashed rgba(0,0,0,.08); }
+.a-curve-h { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.a-curve-h small { margin-inline-start: auto; color: #15803d; font-weight: 700; }
+.a-card h2 .a-tag { margin-inline-start: 8px; }

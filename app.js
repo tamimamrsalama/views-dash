@@ -8,6 +8,7 @@
   ];
   var REFRESH_MS = 15 * 1000;
   var backfill = null;
+  var vhist = null;
   var prevVals = {};
   var data = { tiktok: null, youtube: null, facebook: null };
   var history = null;
@@ -780,6 +781,193 @@
     main.appendChild(card);
   }
 
+  /* ---- insights tab: heatmap, same story, title style, per-clip curves ---- */
+  function validVids() {
+    return allVids().filter(function (x) { return new Date(x.v.published) <= new Date(Date.now() + 86400000); });
+  }
+  function bandIdx(h) { return h < 6 ? 0 : h < 12 ? 1 : h < 17 ? 2 : 3; }
+  var BANDS = ["الفجر", "الصبح", "الضهر", "بالليل"];
+  var WEEK = ["الأحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"];
+  function insTag(card, txt) { card.appendChild(el("span", "a-tag", txt)); }
+
+  function heatmapCard(main) {
+    var vs = validVids();
+    var cells = {};
+    vs.forEach(function (x) {
+      var d = new Date(x.v.published), k = d.getDay() + "-" + bandIdx(d.getHours());
+      cells[k] = cells[k] || { n: 0, s: 0 };
+      cells[k].n++; cells[k].s += x.v.views || 0;
+    });
+    var best = null, max = 1;
+    Object.keys(cells).forEach(function (k) { var a = cells[k].s / cells[k].n; cells[k].a = a; if (a > max) max = a; if (!best || a > cells[best].a) best = k; });
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "أحسن ساعة للنشر (خريطة حرارية) "));
+    insTag(card.firstChild, "مؤشر أولي");
+    var grid = el("div", "a-heat");
+    grid.appendChild(el("span", "a-heat-h", ""));
+    BANDS.forEach(function (b) { grid.appendChild(el("span", "a-heat-h", b)); });
+    WEEK.forEach(function (w, di) {
+      grid.appendChild(el("span", "a-heat-h", w));
+      BANDS.forEach(function (b, bi) {
+        var c = cells[di + "-" + bi];
+        var cell = el("span", "a-heat-c" + (best === di + "-" + bi ? " best" : ""));
+        if (c) {
+          cell.style.background = "rgba(15,118,110," + (0.12 + 0.78 * c.a / max).toFixed(2) + ")";
+          cell.style.color = c.a / max > 0.5 ? "#fff" : "#134e4a";
+          cell.appendChild(el("b", null, n(Math.round(c.a))));
+          cell.appendChild(el("small", null, c.n + " فيديو"));
+        } else cell.textContent = "—";
+        grid.appendChild(cell);
+      });
+    });
+    card.appendChild(grid);
+    if (best) {
+      var p = best.split("-");
+      card.appendChild(el("p", "a-tip-line", "الأعلى متوسط: " + WEEK[p[0]] + " " + BANDS[p[1]] + " (" + n(Math.round(cells[best].a)) + " مشاهدة للفيديو، من " + cells[best].n + " فيديو)."));
+    }
+    card.appendChild(el("p", "a-note", "الخانة الفاضية = ما نزلش فيها فيديو لسه. العينة صغيرة (" + vs.length + " فيديو) والفيديوهات الأقدم أخدت وقت أطول تجمع مشاهدات، فالنتيجة مؤشر مش حكم. لما تتجمّع لقطات أول ٢٤ ساعة لكل فيديو هنحسبها بيها."));
+    main.appendChild(card);
+  }
+
+  var PART_WORDS = { "الأول": 1, "الاول": 1, "الثاني": 2, "الثانى": 2, "التاني": 2, "الثالث": 3, "التالت": 3, "الرابع": 4, "الخامس": 5, "السادس": 6 };
+  function storyKey(title) {
+    var t = (title || "").replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 1632); });
+    var m = t.match(/^\s*([\u0621-\u064A]+)[^\u0621-\u064A0-9]*(?:الجزء|جزء)\s*([0-9]+|[\u0621-\u064A]+)/);
+    if (m) {
+      var part = /^[0-9]+$/.test(m[2]) ? Number(m[2]) : PART_WORDS[m[2]];
+      if (part) return { key: m[1] + "|" + part, name: m[1] + " · جزء " + part };
+    }
+    var plain = t.replace(/#\S+/g, "").replace(/[^\u0621-\u064A ]/g, "").trim().replace(/\s+/g, " ").slice(0, 14);
+    return plain.length >= 6 ? { key: "t|" + plain, name: t.replace(/#\S+/g, "").replace(/\.{2,}.*$/, "").trim() } : null;
+  }
+
+  function sameStoryCard(main) {
+    var groups = {};
+    validVids().forEach(function (x) {
+      var k = storyKey(x.v.title);
+      if (!k) return;
+      var g = groups[k.key] = groups[k.key] || { name: k.name, by: {} };
+      var cur = g.by[x.p.id];
+      if (!cur || (x.v.views || 0) > cur.views) g.by[x.p.id] = { views: x.v.views || 0 };
+    });
+    var list = Object.keys(groups).map(function (k) { return groups[k]; })
+      .filter(function (g) { return Object.keys(g.by).length >= 2; })
+      .sort(function (a, b) {
+        function t(g) { return Object.keys(g.by).reduce(function (s, p) { return s + g.by[p].views; }, 0); }
+        return t(b) - t(a);
+      });
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "نفس الحكاية على المنصات "));
+    insTag(card.firstChild, "مطابقة بالعنوان");
+    if (!list.length) card.appendChild(el("p", "a-note", "مفيش حكايات منشورة على أكتر من منصة لسه."));
+    list.forEach(function (g) {
+      var vals = Object.keys(g.by).map(function (p) { return g.by[p].views; });
+      var mx = Math.max.apply(null, vals);
+      card.appendChild(el("h3", null, g.name));
+      PLATFORMS.forEach(function (p) {
+        var c = g.by[p.id];
+        var line = el("div", "a-cmp");
+        var chip = el("span", "a-chipic"); chip.style.background = p.color; chip.style.color = "#fff"; chip.innerHTML = ICONS[p.id];
+        line.appendChild(chip);
+        var bar = el("span", "a-cmp-bar"); var f = document.createElement("i");
+        f.style.width = c ? Math.max(3, c.views / mx * 100) + "%" : "0%"; f.style.background = p.color;
+        bar.appendChild(f); line.appendChild(bar);
+        line.appendChild(el("b", null, c ? n(c.views) + (c.views === mx ? " 👑" : "") : "مش منشور"));
+        card.appendChild(line);
+      });
+    });
+    card.appendChild(el("p", "a-note", "بنطابق الأجزاء بالاسم ورقم الجزء، والفيديوهات الفردية بأول كلمات العنوان. لو في حكاية مش ظاهرة فهي غالبا عنوانها مختلف بين المنصات."));
+    main.appendChild(card);
+  }
+
+  function styleCard(main) {
+    var vs = validVids();
+    var tags = [
+      ["سؤال في العنوان", function (t) { return /[؟?]/.test(t); }],
+      ["جزء من سلسلة", function (t) { return /(الجزء|جزء)/.test(t); }],
+      ["فيه إيموجي", function (t) { return /[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(t); }],
+      ["عنوان قصير (٤ كلمات أو أقل)", function (t) { return t.replace(/#\S+/g, "").trim().split(/\s+/).length <= 4; }],
+      ["علامة تعجب أو نقط", function (t) { return /[!]|\.\.\./.test(t); }]
+    ];
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "أسلوب العنوان اللي بيكسب "));
+    insTag(card.firstChild, "مؤشر أولي");
+    function avg(arr) { return arr.length ? arr.reduce(function (s, x) { return s + (x.v.views || 0); }, 0) / arr.length : 0; }
+    var rows = tags.map(function (tg) {
+      var w = vs.filter(function (x) { return tg[1](x.v.title || ""); }), wo = vs.filter(function (x) { return !tg[1](x.v.title || ""); });
+      return { name: tg[0], w: w, wo: wo, aw: avg(w), awo: avg(wo) };
+    }).filter(function (r) { return r.w.length >= 2 && r.wo.length >= 2; })
+      .sort(function (a, b) { return (b.aw - b.awo) - (a.aw - a.awo); });
+    rows.forEach(function (r) {
+      var mx = Math.max(r.aw, r.awo, 1);
+      card.appendChild(el("h3", null, r.name + (r.aw > r.awo ? " ✅" : "")));
+      [["بيه", r.aw, r.w.length, "#0f766e"], ["من غيره", r.awo, r.wo.length, "#94a3b8"]].forEach(function (z) {
+        var line = el("div", "a-cmp");
+        line.appendChild(el("small", "a-cmp-l", z[0] + " (" + z[2] + ")"));
+        var bar = el("span", "a-cmp-bar"); var f = document.createElement("i");
+        f.style.width = Math.max(3, z[1] / mx * 100) + "%"; f.style.background = z[3]; bar.appendChild(f);
+        line.appendChild(bar); line.appendChild(el("b", null, n(Math.round(z[1]))));
+        card.appendChild(line);
+      });
+    });
+    card.appendChild(el("p", "a-note", "متوسط المشاهدات للفيديو بالأسلوب ده ومن غيره. بنعرض بس الأساليب اللي ظهرت في فيديوهين على الأقل من الناحيتين. ممكن يكون السبب المنصة أو وقت النشر مش العنوان نفسه، فاعتبرها فكرة تجرّبها مش قاعدة."));
+    main.appendChild(card);
+  }
+
+  function curvesCard(main) {
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "منحنى نمو كل فيديو "));
+    insTag(card.firstChild, "بدأ التسجيل ٣٠ نوفمبر");
+    var list = [];
+    if (vhist && vhist.videos) {
+      Object.keys(vhist.videos).forEach(function (k) {
+        var e = vhist.videos[k], p = k.split(":")[0];
+        if (e.pts.length >= 2 && new Date(e.published) <= new Date(Date.now() + 86400000)) {
+          list.push({ e: e, plat: PLATFORMS.filter(function (x) { return x.id === p; })[0], gain: e.pts[e.pts.length - 1][1] - e.pts[0][1] });
+        }
+      });
+    }
+    list.sort(function (a, b) { return b.gain - a.gain; });
+    if (!list.length) {
+      card.appendChild(el("p", "a-note", "بدأنا نسجّل مشاهدات كل فيديو لوحده. المنحنيات هتظهر هنا أول ما أرقام الفيديوهات تتغيّر في تحديثين متتاليين (كل حوالي ١٥ دقيقة). مفيش بيانات قديمة نقدر نرجّعها."));
+      main.appendChild(card); return;
+    }
+    list.slice(0, 8).forEach(function (o) {
+      var pts = o.e.pts, W = 340, H = 56, P = 8;
+      var t0 = pts[0][0], t1 = pts[pts.length - 1][0];
+      var vmin = pts[0][1], vmax = pts[pts.length - 1][1];
+      if (vmax === vmin) vmax = vmin + 1;
+      var xs = pts.map(function (q) { return 30 + (t1 === t0 ? 0 : (q[0] - t0) / (t1 - t0)) * (W - 100); });
+      var ys = pts.map(function (q) { return P + (1 - (q[1] - vmin) / (vmax - vmin)) * (H - 2 * P); });
+      var row = el("div", "a-curve");
+      var head = el("div", "a-curve-h");
+      var chip = el("span", "a-chipic"); chip.style.background = o.plat.color; chip.style.color = "#fff"; chip.innerHTML = ICONS[o.plat.id];
+      head.appendChild(chip); head.appendChild(el("b", null, o.e.title)); head.appendChild(el("small", null, "+" + n(o.gain) + " من أول تسجيل"));
+      row.appendChild(head);
+      var NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("width", "100%"); svg.setAttribute("dir", "ltr");
+      var path = document.createElementNS(NS, "path");
+      path.setAttribute("d", smoothPath(xs, ys)); path.setAttribute("fill", "none"); path.setAttribute("stroke", o.plat.color);
+      path.setAttribute("stroke-width", "3"); path.setAttribute("stroke-linecap", "round"); svg.appendChild(path);
+      var dot = document.createElementNS(NS, "circle"); dot.setAttribute("cx", xs[xs.length - 1]); dot.setAttribute("cy", ys[ys.length - 1]); dot.setAttribute("r", 4); dot.setAttribute("fill", o.plat.color); svg.appendChild(dot);
+      var tx = document.createElementNS(NS, "text"); tx.setAttribute("x", W - 4); tx.setAttribute("y", H / 2 + 4); tx.setAttribute("text-anchor", "end"); tx.setAttribute("font-size", "13"); tx.setAttribute("font-weight", "700"); tx.setAttribute("fill", o.plat.color); tx.textContent = n(pts[pts.length - 1][1]); svg.appendChild(tx);
+      row.appendChild(svg); card.appendChild(row);
+    });
+    card.appendChild(el("p", "a-note", "كل منحنى بيبدأ من أول لقطة سجّلناها (مش من وقت النشر)، وبمقياسه الخاص عشان شكل النمو يبان. الأعلى زيادة فوق."));
+    main.appendChild(card);
+  }
+
+  function insightsScreen(main) {
+    var hero = el("section", "a-hero");
+    hero.style.background = "#7c3aed";
+    hero.appendChild(el("p", "a-hero-ic", "✦"));
+    hero.appendChild(el("p", "a-hero-l", "رؤى"));
+    hero.appendChild(el("p", "a-hero-s", "أنماط من أرقامك. اللي عينته صغيرة متعلّم عليه «مؤشر أولي»."));
+    main.appendChild(hero);
+    if (!loaded().length) { main.appendChild(el("p", "a-err", "لسه بيحمّل…")); return; }
+    heatmapCard(main); sameStoryCard(main); styleCard(main); curvesCard(main);
+  }
+
   function analyticsScreen(main) {
     var plats = loaded();
     var hero = el("section", "a-hero");
@@ -970,6 +1158,7 @@
     });
     if (r === "/") overview(main);
     else if (r === "/analytics") analyticsScreen(main);
+    else if (r === "/insights") insightsScreen(main);
     else {
       var p = PLATFORMS.filter(function (x) { return "/" + x.id === r; })[0];
       if (p) platformScreen(main, p);
@@ -994,6 +1183,12 @@
         .then(function (r) { if (!r.ok) throw new Error("h"); return r.json(); })
         .then(function (j) { history = j; })
         .catch(function () { history = null; })
+    );
+    jobs.push(
+      fetch("data/videos_history.json?ts=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("v"); return r.json(); })
+        .then(function (j) { vhist = j; })
+        .catch(function () {})
     );
     jobs.push(
       fetch("data/backfill.json?ts=" + Date.now(), { cache: "no-store" })
