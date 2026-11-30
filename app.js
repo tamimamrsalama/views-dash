@@ -970,6 +970,7 @@
   }
 
   /* ---- "اليوم" tab: weekly goal, daily summary, schedule, comments ---- */
+  function cleanTitle(t) { return (t || "").replace(/#\S+/g, "").replace(/\s*created by.*$/i, "").replace(/\s+/g, " ").trim().slice(0, 60); }
   function sameDay(iso, d) { var x = new Date(iso); return x.getFullYear() === d.getFullYear() && x.getMonth() === d.getMonth() && x.getDate() === d.getDate(); }
   function followerSeries(g) {
     var bf = (backfill && backfill.followers && backfill.followers[g.id]) || [];
@@ -999,26 +1000,28 @@
       var s = followerSeries(g), r = gainSince(s, monday);
       if (!r) return;
       anyData = true;
-      var elapsedDays = Math.max(0.25, (r.last.t - r.base.t) / 86400000);
-      var pace = r.gain / elapsedDays;
-      var projGain = Math.max(0, Math.round(r.gain + pace * daysLeft));
+      var elapsedDays = (r.last.t - r.base.t) / 86400000;
       var cfg = extra.goals && extra.goals.weekly_followers && extra.goals.weekly_followers[g.id];
-      var suggested = false, target = cfg;
-      if (!target) { target = Math.max(10, Math.ceil(projGain * 1.5 / 10) * 10); suggested = true; }
-      var pct = Math.min(100, Math.round(r.gain / target * 100));
       card.appendChild(el("h3", null, g.label + " (دلوقتي " + n(r.last.v) + ")"));
-      var bar = el("span", "a-cmp-bar a-goalbar"); var f = document.createElement("i");
-      f.style.width = Math.max(2, pct) + "%"; f.style.background = PLATFORMS.filter(function (p) { return p.id === g.id; })[0].color; bar.appendChild(f);
-      card.appendChild(bar);
-      card.appendChild(el("p", "a-goal-l", "+" + n(r.gain) + " من " + n(target) + " (" + pct + "%) · " + (suggested ? "هدف مقترح" : "هدفك")));
+      card.appendChild(el("p", "a-goal-l", "+" + n(Math.max(0, r.gain)) + " من أول قراءة في الأسبوع" + (cfg ? " من هدف " + n(cfg) : "")));
+      if (cfg) {
+        var bar = el("span", "a-cmp-bar a-goalbar"); var f = document.createElement("i");
+        f.style.width = Math.max(2, Math.min(100, Math.round(r.gain / cfg * 100))) + "%"; f.style.background = PLATFORMS.filter(function (p) { return p.id === g.id; })[0].color; bar.appendChild(f);
+        card.appendChild(bar);
+      }
       var line = el("div", "a-tip"); line.appendChild(el("span", "a-tip-dot"));
       var b = el("span", null);
-      b.textContent = (elapsedDays < 1 ? "العينة أقل من يوم، " : "") + "بمعدل " + pace.toFixed(1) + " متابع/يوم، نهاية الأسبوع غالبا +" + n(projGain) + ". " + (projGain >= target ? "قريب جدا من الهدف أو أعلى." : "ناقص تقريبا " + n(target - projGain) + " عن الهدف بالمعدل ده.") + " ";
-      b.appendChild(el("span", "a-tag", "توقّع"));
+      if (elapsedDays < 1) {
+        b.textContent = "لسه معدل الأسبوع مش واضح (القراءات من أقل من يوم). هنحسب التوقّع بعد يوم من القراءات عشان ما نبالغش. ";
+      } else {
+        var pace = r.gain / elapsedDays, projGain = Math.max(0, Math.round(r.gain + pace * daysLeft));
+        b.textContent = "بمعدل " + pace.toFixed(1) + " متابع/يوم، نهاية الأسبوع غالبا +" + n(projGain) + (cfg ? (projGain >= cfg ? ". قريب من هدفك أو أعلى." : ". ناقص تقريبا " + n(cfg - projGain) + " عن هدفك.") : ".") + " ";
+        b.appendChild(el("span", "a-tag", "توقّع"));
+      }
       line.appendChild(b); card.appendChild(line);
     });
     if (!anyData) card.appendChild(el("p", "a-note", "لسه مفيش قراءات متابعين."));
-    card.appendChild(el("p", "a-note", "الأسبوع بيبدأ الاتنين. الهدف المقترح تقدير مني (١٫٥ ضعف المعدل الحالي) لحد ما تحدد رقمك. الحساب من أول قراءة حقيقية في الأسبوع."));
+    card.appendChild(el("p", "a-note", "الأسبوع بيبدأ الاتنين. الحساب من أول قراءة حقيقية في الأسبوع. لما تحدد رقم هدف هيظهر شريط التقدّم."));
     main.appendChild(card);
   }
 
@@ -1049,7 +1052,7 @@
         var row = el("div", "a-row");
         var chip = el("span", "a-chipic"); chip.style.background = x.p.color; chip.style.color = "#fff"; chip.innerHTML = ICONS[x.p.id];
         row.appendChild(chip);
-        var m = el("span", "a-row-m"); m.appendChild(el("b", null, x.v.title)); m.appendChild(el("small", null, x.p.name + " · " + fmtTime(x.v.published)));
+        var m = el("span", "a-row-m"); m.appendChild(el("b", null, cleanTitle(x.v.title))); m.appendChild(el("small", null, x.p.name + " · " + fmtTime(x.v.published)));
         row.appendChild(m);
         var nm = el("span", "a-row-n2"); nm.appendChild(el("b", null, n(x.v.views)));
         var ratio = oldAvg ? x.v.views / oldAvg : 0;
@@ -1060,7 +1063,7 @@
       var top = todays[0];
       var line = el("div", "a-tip"); line.appendChild(el("span", "a-tip-dot"));
       var b = el("span", null);
-      b.textContent = "أنجح فيديو النهارده: «" + top.v.title + "» على " + top.p.name + " بـ " + n(top.v.views) + " مشاهدة. " + (oldAvg ? (top.v.views >= oldAvg ? "أعلى من متوسط الفيديوهات الأقدم." : "لسه أقل من متوسط الفيديوهات الأقدم، والفيديو الجديد محتاج وقت.") : "") + " ";
+      b.textContent = "أنجح فيديو النهارده: «" + cleanTitle(top.v.title) + "» على " + top.p.name + " بـ " + n(top.v.views) + " مشاهدة. " + (oldAvg ? (top.v.views >= oldAvg ? "أعلى من متوسط الفيديوهات الأقدم." : "لسه أقل من متوسط الفيديوهات الأقدم، والفيديو الجديد محتاج وقت.") : "") + " ";
       b.appendChild(el("span", "a-tag", "من أرقامك"));
       line.appendChild(b); card.appendChild(line);
     } else card.appendChild(el("p", "a-note", "لسه مفيش فيديو اتنشر النهارده."));
