@@ -1139,12 +1139,12 @@
       var v = sum(d), r = v / f;
       var row = el("div", "a-row");
       var chip = el("span", "a-chipic"); chip.style.background = p.color; chip.style.color = "#fff"; chip.innerHTML = ICONS[p.id]; row.appendChild(chip);
-      var m = el("span", "a-row-m"); m.appendChild(el("b", null, p.name)); m.appendChild(el("small", null, n(v) + " مشاهدة ÷ " + n(f) + " متابع")); row.appendChild(m);
+      var m = el("span", "a-row-m"); m.appendChild(el("b", null, p.name)); m.appendChild(el("small", null, n(v) + " مشاهدة ÷ " + (d.followers_approx ? "≈" : "") + n(f) + " متابع")); row.appendChild(m);
       row.appendChild(el("span", "a-row-n", r.toFixed(1) + "×"));
       card.appendChild(row);
     });
     if (!any) card.appendChild(el("p", "a-note", "لسه مفيش أرقام متابعين."));
-    card.appendChild(el("p", "a-note", "الرقم العالي = الوصول أكبر بكتير من جمهورك (انتشار). الواطي = جمهورك هو اللي بيتفرج أغلب الوقت. فيسبوك مش ظاهر لأن عدد المتابعين مش واصل لسه. المشاهدات هنا هي مجموع الفيديوهات الظاهرة في الحساب."));
+    card.appendChild(el("p", "a-note", "الرقم العالي = الوصول أكبر بكتير من جمهورك (انتشار). الواطي = جمهورك هو اللي بيتفرج أغلب الوقت. رقم فيسبوك تقريبي (بيتقرّب لأقرب 100 من Business Suite). المشاهدات هنا هي مجموع الفيديوهات الظاهرة في الحساب."));
     main.appendChild(card);
   }
 
