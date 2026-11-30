@@ -1,4 +1,4 @@
-var CACHE = "views-dash-v1";
+var CACHE = "views-dash-v2";
 var SHELL = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", function (e) {
@@ -25,5 +25,11 @@ self.addEventListener("fetch", function (e) {
     );
     return;
   }
-  e.respondWith(caches.match(e.request).then(function (hit) { return hit || fetch(e.request); }));
+  e.respondWith(
+    fetch(e.request).then(function (resp) {
+      var copy = resp.clone();
+      caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
+      return resp;
+    }).catch(function () { return caches.match(e.request); })
+  );
 });
