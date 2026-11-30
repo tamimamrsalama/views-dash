@@ -227,6 +227,111 @@
     return wrap;
   }
 
+  /* small multiples: one row per series, own scale, label exactly at line end */
+  function multiChart(points, keys) {
+    var W = 340, RH = 62, PADL = 30, PADR = 74, PADT = 12, PADB = 8;
+    var wrap = el("div", "a-chart");
+    wrap.setAttribute("dir", "ltr");
+    if (points.length < 2) {
+      wrap.appendChild(el("p", "a-note", "الرسم البياني هيبدأ يتجمّع مع الوقت (لسه محتاج نقطتين بيانات)."));
+      return wrap;
+    }
+    var NS = "http://www.w3.org/2000/svg";
+    var ts = points.map(function (p) { return new Date(p.t).getTime(); });
+    var t0 = ts[0], t1 = ts[ts.length - 1];
+    function X(t) { return PADL + (t1 === t0 ? 0 : ((t - t0) / (t1 - t0)) * (W - PADL - PADR)); }
+    keys.forEach(function (k, ki) {
+      var svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("viewBox", "0 0 " + W + " " + RH);
+      svg.setAttribute("width", "100%");
+      var vals = points.map(function (p) { return p[k.id] || 0; });
+      var vmin = Math.min.apply(null, vals), vmax = Math.max.apply(null, vals);
+      var pad = (vmax - vmin) * 0.2;
+      if (pad < Math.max(vmax * 0.01, 1)) pad = Math.max(vmax * 0.01, 1);
+      vmin = Math.max(0, vmin - pad); vmax = vmax + pad;
+      function Y(v) { return PADT + (1 - (v - vmin) / (vmax - vmin)) * (RH - PADT - PADB); }
+      function txt(x, y, anchor, size, fill, weight, str) {
+        var t = document.createElementNS(NS, "text");
+        t.setAttribute("x", x); t.setAttribute("y", y);
+        t.setAttribute("text-anchor", anchor);
+        t.setAttribute("font-size", size);
+        t.setAttribute("fill", fill);
+        if (weight) t.setAttribute("font-weight", weight);
+        t.textContent = str;
+        svg.appendChild(t);
+      }
+      // min/max gridlines
+      [vmin, vmax].forEach(function (gv, gi) {
+        var gy = Y(gv);
+        var gl = document.createElementNS(NS, "line");
+        gl.setAttribute("x1", PADL); gl.setAttribute("x2", W - PADR);
+        gl.setAttribute("y1", gy); gl.setAttribute("y2", gy);
+        gl.setAttribute("stroke", "rgba(0,0,0,.08)");
+        svg.appendChild(gl);
+        txt(PADL - 4, gy + 3, "end", 10, "rgba(0,0,0,.5)", null, compact(gv));
+      });
+      // series path
+      var d = points.map(function (p, i) {
+        return (i ? "L" : "M") + X(ts[i]).toFixed(1) + " " + Y(p[k.id] || 0).toFixed(1);
+      }).join(" ");
+      var path = document.createElementNS(NS, "path");
+      path.setAttribute("d", d);
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", k.color);
+      path.setAttribute("stroke-width", k.width || 2.8);
+      path.setAttribute("stroke-linecap", "round");
+      path.setAttribute("stroke-linejoin", "round");
+      svg.appendChild(path);
+      var lastVal = points[points.length - 1][k.id] || 0;
+      var cy0 = Y(lastVal);
+      var dot = document.createElementNS(NS, "circle");
+      dot.setAttribute("cx", X(t1)); dot.setAttribute("cy", cy0);
+      dot.setAttribute("r", 4); dot.setAttribute("fill", k.color);
+      svg.appendChild(dot);
+      // end label exactly at the line end
+      var cx = W - PADR + 13;
+      var chip = document.createElementNS(NS, "circle");
+      chip.setAttribute("cx", cx); chip.setAttribute("cy", cy0);
+      chip.setAttribute("r", 9); chip.setAttribute("fill", k.color);
+      svg.appendChild(chip);
+      var gi = document.createElementNS(NS, "g");
+      gi.setAttribute("transform", "translate(" + (cx - 7.5) + "," + (cy0 - 7.5) + ") scale(0.625)");
+      var ip = document.createElementNS(NS, "path");
+      ip.setAttribute("d", ICON_PATH[k.id] || ICON_PATH.total);
+      ip.setAttribute("fill", "#fff");
+      gi.appendChild(ip);
+      svg.appendChild(gi);
+      txt(cx + 14, cy0 - 1, "start", 13, k.color, "700", n(lastVal));
+      txt(cx + 14, cy0 + 12, "start", 10, k.color, null, k.label);
+      // row divider
+      if (ki < keys.length - 1) {
+        var hr = document.createElementNS(NS, "line");
+        hr.setAttribute("x1", 0); hr.setAttribute("x2", W);
+        hr.setAttribute("y1", RH - 0.5); hr.setAttribute("y2", RH - 0.5);
+        hr.setAttribute("stroke", "rgba(0,0,0,.06)");
+        svg.appendChild(hr);
+      }
+      wrap.appendChild(svg);
+    });
+    // shared x-axis under the last row
+    var ax = document.createElementNS(NS, "svg");
+    ax.setAttribute("viewBox", "0 0 " + W + " 16");
+    ax.setAttribute("width", "100%");
+    function atxt(x, anchor, str) {
+      var t = document.createElementNS(NS, "text");
+      t.setAttribute("x", x); t.setAttribute("y", 12);
+      t.setAttribute("text-anchor", anchor);
+      t.setAttribute("font-size", 11);
+      t.setAttribute("fill", "rgba(0,0,0,.55)");
+      t.textContent = str;
+      ax.appendChild(t);
+    }
+    atxt(PADL, "start", fmtTime(points[0].t));
+    atxt(W - PADR, "end", fmtTime(points[points.length - 1].t));
+    wrap.appendChild(ax);
+    return wrap;
+  }
+
   function legend(keys) {
     var l = el("div", "a-legend a-legend-lg");
     keys.forEach(function (k) {
@@ -299,7 +404,7 @@
     chartCard.appendChild(el("h2", null, "المشاهدات مع الوقت"));
     var keys = [{ id: "total", label: "الإجمالي", color: "#0f766e", width: 3.4 }]
       .concat(PLATFORMS.map(function (p) { return { id: p.id, label: p.name, color: p.color, width: 2.8 }; }));
-    chartCard.appendChild(lineChart(pts, keys));
+    chartCard.appendChild(multiChart(pts, keys));
     chartCard.appendChild(legend(keys));
     main.appendChild(chartCard);
 

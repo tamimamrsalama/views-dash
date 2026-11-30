@@ -1,4 +1,4 @@
-var CACHE = "views-dash-v5";
+var CACHE = "views-dash-v6";
 var SHELL = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", function (e) {
