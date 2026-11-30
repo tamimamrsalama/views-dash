@@ -16,6 +16,7 @@
     tiktok: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M16.6 3c.4 2 1.9 3.6 4 3.9v3c-1.6 0-3-.5-4-1.3v6.9A6.1 6.1 0 1 1 10.4 9.3c.3 0 .7 0 1 .1v3.2a3 3 0 1 0 2.1 2.8V3h3.1z"/></svg>',
     youtube: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8c1.6.4 7.8.4 7.8.4s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15.2V8.8L15.5 12 10 15.2z"/></svg>',
     facebook: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 22 12z"/></svg>',
+    analytics: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M9 21.5c0 .8.7 1.5 1.5 1.5h3c.8 0 1.5-.7 1.5-1.5V20H9v1.5zM12 2a7 7 0 0 0-3.9 12.8c.7.5 1.2 1.4 1.4 2.2h5c.2-.8.7-1.7 1.4-2.2A7 7 0 0 0 12 2z"/></svg>',
     home: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z"/></svg>'
   };
 
@@ -559,6 +560,175 @@
     main.appendChild(el("p", "a-foot", p.note + " آخر تحديث " + ago(d.updated) + "."));
   }
 
+  function analyticsScreen(main) {
+    var plats = loaded();
+    var hero = el("section", "a-hero");
+    hero.style.background = "#0f766e";
+    var hic = el("p", "a-hero-ic");
+    hic.innerHTML = ICONS.analytics;
+    hero.appendChild(hic);
+    hero.appendChild(el("p", "a-hero-l", "تحليلات ونصائح"));
+    hero.appendChild(el("p", "a-hero-s", "مبنية على أرقامك الحقيقية. أي حاجة رأي أو توقّع هتلاقيها متعلّم عليها بوضوح."));
+    main.appendChild(hero);
+    if (!plats.length) { main.appendChild(el("p", "a-err", "لسه بيحمّل…")); return; }
+
+    var all = [];
+    plats.forEach(function (p) {
+      data[p.id].videos.forEach(function (v) { all.push({ v: v, p: p }); });
+    });
+    if (!all.length) return;
+    var totalViews = all.reduce(function (a, x) { return a + (x.v.views || 0); }, 0);
+
+    // ---- top videos overall ----
+    var topCard = el("section", "a-card");
+    topCard.appendChild(el("h2", null, "أفضل الفيديوهات عندك"));
+    all.slice().sort(function (a, b) { return b.v.views - a.v.views; }).slice(0, 7).forEach(function (x, i) {
+      var row = el("div", "a-row");
+      row.appendChild(el("span", "a-rank", String(i + 1)));
+      var chip = el("span", "a-chipic");
+      chip.style.background = x.p.color;
+      chip.style.color = "#fff";
+      chip.innerHTML = ICONS[x.p.id];
+      row.appendChild(chip);
+      var mid = el("span", "a-row-m");
+      mid.appendChild(el("b", null, x.v.title));
+      mid.appendChild(el("small", null, x.p.name + " · " + fmtDate(x.v.published)));
+      row.appendChild(mid);
+      var share = totalViews ? Math.round((x.v.views / totalViews) * 100) : 0;
+      var num = el("span", "a-row-n2");
+      num.appendChild(el("b", null, n(x.v.views)));
+      num.appendChild(el("small", null, share + "% من الإجمالي"));
+      row.appendChild(num);
+      topCard.appendChild(row);
+    });
+    main.appendChild(topCard);
+
+    // ---- timing analysis ----
+    var days = {}, bands = {};
+    function bandOf(h) { return h < 6 ? "الفجر (١٢-٦)" : h < 12 ? "الصبح (٦-١٢)" : h < 17 ? "الضهر (١٢-٥)" : "بالليل (٥-١٢)"; }
+    all.forEach(function (x) {
+      var d = new Date(x.v.published);
+      var w = d.toLocaleDateString("ar-EG", { weekday: "long" });
+      days[w] = days[w] || { n: 0, views: 0 };
+      days[w].n++; days[w].views += x.v.views || 0;
+      var b = bandOf(d.getHours());
+      bands[b] = bands[b] || { n: 0, views: 0 };
+      bands[b].n++; bands[b].views += x.v.views || 0;
+    });
+    function avg(o) { return o.n ? o.views / o.n : 0; }
+    var dayList = Object.keys(days).map(function (k) { return { k: k, o: days[k] }; }).sort(function (a, b) { return avg(b.o) - avg(a.o); });
+    var bandList = Object.keys(bands).map(function (k) { return { k: k, o: bands[k] }; }).sort(function (a, b) { return avg(b.o) - avg(a.o); });
+    var tCard = el("section", "a-card");
+    tCard.appendChild(el("h2", null, "أحسن وقت تنشر فيه"));
+    tCard.appendChild(el("h3", null, "حسب اليوم"));
+    dayList.forEach(function (d, i) {
+      var r = el("div", "a-dayrow" + (i === 0 ? " best" : ""));
+      r.appendChild(el("span", null, d.k + (i === 0 ? " 👑" : "")));
+      r.appendChild(el("span", null, "متوسط " + n(Math.round(avg(d.o))) + " · " + d.o.n + " فيديو"));
+      tCard.appendChild(r);
+    });
+    tCard.appendChild(el("h3", null, "حسب الساعة"));
+    bandList.forEach(function (d, i) {
+      var r = el("div", "a-dayrow" + (i === 0 ? " best" : ""));
+      r.appendChild(el("span", null, d.k + (i === 0 ? " 👑" : "")));
+      r.appendChild(el("span", null, "متوسط " + n(Math.round(avg(d.o))) + " · " + d.o.n + " فيديو"));
+      tCard.appendChild(r);
+    });
+    tCard.appendChild(el("p", "a-note", "متوسط المشاهدات لكل فيديو حسب وقت نشره. العينة لسه صغيرة (" + all.length + " فيديو) — الرقم هيدقّق كل ما تنشر أكتر."));
+    main.appendChild(tCard);
+
+    // ---- what wins ----
+    var groups = {};
+    all.forEach(function (x) {
+      var tok = (x.v.title || "").trim().split(/\s+/)[0].replace(/[^\u0621-\u064A]/g, "");
+      if (tok.length < 3) tok = x.v.title;
+      groups[tok] = groups[tok] || { n: 0, views: 0 };
+      groups[tok].n++; groups[tok].views += x.v.views || 0;
+    });
+    var series = Object.keys(groups).map(function (k) { return { k: k, o: groups[k] }; })
+      .filter(function (g) { return g.o.n >= 2; })
+      .sort(function (a, b) { return b.o.views - a.o.views; });
+    var inSeries = series.reduce(function (a, g) { return a + g.o.n; }, 0);
+    var seriesViews = series.reduce(function (a, g) { return a + g.o.views; }, 0);
+    var otherN = all.length - inSeries, otherV = totalViews - seriesViews;
+
+    var wCard = el("section", "a-card");
+    wCard.appendChild(el("h2", null, "إيه اللي بيكسب عندك"));
+    function tip(text, tag) {
+      var d = el("div", "a-tip");
+      d.appendChild(el("span", "a-tip-dot"));
+      var b = el("span", null);
+      b.textContent = text + " ";
+      if (tag) { var t = el("span", "a-tag", tag); b.appendChild(t); }
+      d.appendChild(b);
+      wCard.appendChild(d);
+    }
+    if (series.length && otherN) {
+      tip("السلاسل زي «" + series[0].k + "» بتكسب: " + series[0].o.n + " فيديو جابوا " + n(series[0].o.views) +
+        " مشاهدة (متوسط " + n(Math.round(series[0].o.views / series[0].o.n)) + " للفيديو، مقابل " +
+        n(Math.round(otherV / otherN)) + " للفيديوهات اللي لوحدها). الناس بتحب الحكاية المتكملة.", "استنتاج");
+    } else if (series.length) {
+      tip("كل المحتوى تقريبا سلاسل — «" + series[0].k + "» الأعلى بـ " + n(series[0].o.views) + " مشاهدة.", "استنتاج");
+    }
+    var pAvg = plats.map(function (p) {
+      var vs = data[p.id].videos;
+      return { p: p, a: vs.length ? sum(data[p.id]) / vs.length : 0 };
+    }).sort(function (a, b) { return b.a - a.a; });
+    tip("أعلى متوسط للفيديو عندك على " + pAvg[0].p.name + " (" + n(Math.round(pAvg[0].a)) +
+      ")، بعده " + pAvg[1].p.name + " (" + n(Math.round(pAvg[1].a)) + ")، وآخرهم " + pAvg[2].p.name +
+      " (" + n(Math.round(pAvg[2].a)) + ").", "أرقام");
+    var pts = histPoints();
+    if (pts.length >= 2) {
+      var g = pts[pts.length - 1].total - pts[0].total;
+      if (g > 0) tip("إجمالي المشاهدات بيزيد: +" + n(g) + " من " + fmtTime(pts[0].t) + " لحد " + fmtTime(pts[pts.length - 1].t) + ".", "أرقام");
+    }
+    main.appendChild(wCard);
+
+    // ---- tips ----
+    var tipsCard = el("section", "a-card");
+    tipsCard.appendChild(el("h2", null, "نصائح عملية"));
+    function tip2(text, tag) {
+      var d = el("div", "a-tip");
+      d.appendChild(el("span", "a-tip-dot"));
+      var b = el("span", null);
+      b.textContent = text + " ";
+      if (tag) { var t = el("span", "a-tag", tag); b.appendChild(t); }
+      d.appendChild(b);
+      tipsCard.appendChild(d);
+    }
+    if (dayList.length) tip2("ركّز النشر يوم " + dayList[0].k + " — فيديوهاتك اللي نزلت فيه متوسطها " + n(Math.round(avg(dayList[0].o))) + " مشاهدة، الأعلى عندك.", "من أرقامك");
+    if (bandList.length) tip2("نزّل " + bandList[0].k + " — ده التوقيت اللي جاب أعلى متوسط (" + n(Math.round(avg(bandList[0].o))) + " لكل فيديو).", "من أرقامك");
+    var top1 = all.slice().sort(function (a, b) { return b.v.views - a.v.views; })[0];
+    tip2("اللي كسب على منصة انشره على التلاتة — «" + top1.v.title + "» جاب " + n(top1.v.views) + " على " + top1.p.name + ". نفس الفكرة على باقي المنصات بتزوّد وصولك ببلاش.", "من أرقامك");
+    tip2("حافظ على إيقاع النشر الثابت — الأرقام لسه بتتجمّع، وكل ما البيانات تكتر النصايح هنا هتبقى أدق.", "رأي");
+    main.appendChild(tipsCard);
+
+    // ---- repeat with a twist ----
+    var rCard = el("section", "a-card");
+    rCard.appendChild(el("h2", null, "كرّرها بشكل جديد"));
+    rCard.appendChild(el("p", "a-note", "أعلى فيديوهاتك — وإزاي تاخد نفس النجاح بفكرة جديدة."));
+    all.slice().sort(function (a, b) { return b.v.views - a.v.views; }).slice(0, 3).forEach(function (x) {
+      var share = totalViews ? Math.round((x.v.views / totalViews) * 100) : 0;
+      var isSeries = /الجزء|جزء|من [0-9٣-٩]/.test(x.v.title);
+      var d = el("div", "a-tip");
+      d.appendChild(el("span", "a-tip-dot"));
+      var b = el("span", null);
+      var head = el("b", null, "«" + x.v.title + "» — " + n(x.v.views) + " مشاهدة (" + share + "% من إجماليك)");
+      b.appendChild(head);
+      b.appendChild(document.createElement("br"));
+      var idea = isSeries
+        ? "الجمهور مستني التكملة — انشر الجزء الجاي في نفس توقيت أعلى جزء، أو لفّ الحكاية من وجهة نظر شخصية تانية."
+        : "لفّ نفس الفكرة بزاوية جديدة: غيّر الموقف أو البطل أو النهاية، واحتفظ بنفس أسلوب العنوان اللي شدّ الناس.";
+      var sp = el("span", null);
+      sp.textContent = idea + " ";
+      sp.appendChild(el("span", "a-tag", "فكرة مقترحة"));
+      b.appendChild(sp);
+      d.appendChild(b);
+      rCard.appendChild(d);
+    });
+    main.appendChild(rCard);
+  }
+
   function route() { return location.hash.replace(/^#/, "") || "/"; }
 
   function render() {
@@ -570,6 +740,7 @@
       else a.removeAttribute("aria-current");
     });
     if (r === "/") overview(main);
+    else if (r === "/analytics") analyticsScreen(main);
     else {
       var p = PLATFORMS.filter(function (x) { return "/" + x.id === r; })[0];
       if (p) platformScreen(main, p);
