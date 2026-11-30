@@ -838,7 +838,7 @@
       if (part) return { key: m[1] + "|" + part, name: m[1] + " · جزء " + part };
     }
     var plain = t.replace(/#\S+/g, "").replace(/[^\u0621-\u064A ]/g, "").trim().replace(/\s+/g, " ").slice(0, 14);
-    return plain.length >= 6 ? { key: "t|" + plain, name: t.replace(/#\S+/g, "").replace(/\.{2,}.*$/, "").trim() } : null;
+    return plain.length >= 6 ? { key: "t|" + plain, name: t.replace(/#\S+/g, "").replace(/\.{2,}.*$/, "").replace(/\s*created by.*$/i, "").trim().slice(0, 36) } : null;
   }
 
   function sameStoryCard(main) {
