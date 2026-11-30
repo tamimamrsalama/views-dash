@@ -1467,8 +1467,8 @@
     if (!pl) return;
     var chip = el("span", "a-chipic"); chip.style.background = pl.color; chip.style.color = "#fff"; chip.innerHTML = ICONS[pid]; row.appendChild(chip);
   }
-  var STATUS_AR = { planned: "مخطّط", idea: "فكرة", scheduled: "مجدول", posted: "اتنشر", done: "تم", ready: "جاهز", draft: "مسودة" };
-  var FORMAT_AR = { comedy: "كوميدي", series: "مسلسل", lesson: "درس" };
+  var STATUS_AR = { planned: "مخطّط", idea: "فكرة", scheduled: "مجدول", posted: "اتنشر", done: "تم", ready: "جاهز", draft: "مسودة", "needs decision": "محتاج قرار", "optional repost": "إعادة نشر اختيارية", "in production": "قيد الإنتاج" };
+  var FORMAT_AR = { comedy: "كوميدي", series: "مسلسل", lesson: "درس", sequel: "جزء تاني", remix: "ريمكس" };
 
   function planForecastWeek(main, pl) {
     var card = el("section", "a-card");
@@ -1486,6 +1486,17 @@
     });
     card.appendChild(el("p", "a-note", "الترتيب: أقل – متوقّع – أعلى. الرقم الكبير = المتوقّع في اليوم."));
     if (pl.assumptions) { var a = el("p", "a-note", "افتراضات: " + pl.assumptions); a.setAttribute("dir", "auto"); card.appendChild(a); }
+    main.appendChild(card);
+  }
+
+  function planRamp(main, pl) {
+    if (!pl.ramp || !pl.ramp.length) return;
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "خطة تصاعد فيسبوك"));
+    pl.ramp.forEach(function (r) {
+      var d = el("div", "a-tip"); d.appendChild(el("span", "a-tip-dot"));
+      d.appendChild(el("span", null, (r.date ? fmtDate(r.date + "T12:00:00") + ": " : "") + r.text)); card.appendChild(d);
+    });
     main.appendChild(card);
   }
 
@@ -1511,6 +1522,7 @@
           m.appendChild(el("small", null, "الفعلي: " + n(v) + " · " + tag));
         } else if (act) m.appendChild(el("small", null, "الفعلي: " + n(act.views || 0)));
         row.appendChild(m);
+        if (s.status === "needs decision") row.appendChild(el("span", "a-tag", "محتاج قرار"));
         if (act) row.appendChild(el("span", "a-row-n", n(act.views || 0)));
         card.appendChild(row);
       });
@@ -1555,7 +1567,7 @@
     main.appendChild(hero);
     var pl = extra.plan;
     if (!pl) { main.appendChild(el("p", "a-err", "الخطة لسه ما اتحمّلتش.")); return; }
-    planForecastWeek(main, pl); planSlate(main, pl); planTrends(main, pl); planRules(main, pl);
+    planForecastWeek(main, pl); planRamp(main, pl); planSlate(main, pl); planTrends(main, pl); planRules(main, pl);
   }
 
   /* ---- "الأرشيف": every video ever seen, searchable, with daily history ---- */
@@ -1855,6 +1867,7 @@
       if (p) platformScreen(main, p);
       else { location.hash = "#/"; return; }
     }
+    var cur = document.querySelector(".a-tabs a[aria-current]"); if (cur && cur.scrollIntoView) cur.scrollIntoView({ inline: "center", block: "nearest" });
     tickSub();
     if (failed.length) {
       main.insertBefore(el("p", "a-err", "مش قادر أجيب: " + failed.join("، ")), main.firstChild);
