@@ -8,15 +8,25 @@
   ];
   var REFRESH_MS = 5 * 60 * 1000;
   var data = { tiktok: null, youtube: null, facebook: null };
+  var history = null;
   var lastLoad = null;
   var failed = [];
+
+  var ICONS = {
+    tiktok: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M16.6 3c.4 2 1.9 3.6 4 3.9v3c-1.6 0-3-.5-4-1.3v6.9A6.1 6.1 0 1 1 10.4 9.3c.3 0 .7 0 1 .1v3.2a3 3 0 1 0 2.1 2.8V3h3.1z"/></svg>',
+    youtube: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8c1.6.4 7.8.4 7.8.4s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15.2V8.8L15.5 12 10 15.2z"/></svg>',
+    facebook: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 22 12z"/></svg>',
+    home: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z"/></svg>'
+  };
 
   function n(x) { return Number(x || 0).toLocaleString("en-US"); }
   function sum(p) { return p.videos.reduce(function (a, v) { return a + (v.views || 0); }, 0); }
   function dayOf(iso) { return new Date(iso).getDate(); }
   function fmtDate(iso) {
-    var d = new Date(iso);
-    return d.toLocaleDateString("ar-EG", { day: "numeric", month: "long" });
+    return new Date(iso).toLocaleDateString("ar-EG", { day: "numeric", month: "long" });
+  }
+  function fmtTime(iso) {
+    return new Date(iso).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
   }
   function ago(iso) {
     var ms = Date.now() - new Date(iso).getTime();
@@ -32,6 +42,12 @@
     if (cls) e.className = cls;
     if (text !== undefined) e.textContent = text;
     return e;
+  }
+  function iconSpan(id, cls) {
+    var s = el("span", cls || "a-ic");
+    s.innerHTML = ICONS[id];
+    s.style.color = (id === "home") ? "currentColor" : PLATFORMS.filter(function (p) { return p.id === id; })[0].color;
+    return s;
   }
 
   function byDay(videos) {
@@ -86,12 +102,114 @@
     return wrap;
   }
 
+  /* ---- time-series chart (SVG, hand-rolled) ---- */
+  function histPoints() {
+    return (history && history.points && history.points.length) ? history.points : [];
+  }
+
+  function lineChart(points, keys) {
+    // keys: [{id,label,color,width}]
+    var W = 340, H = 150, PADL = 6, PADR = 6, PADT = 8, PADB = 16;
+    var wrap = el("div", "a-chart");
+    wrap.setAttribute("dir", "ltr");
+    if (points.length < 2) {
+      wrap.appendChild(el("p", "a-note", "الرسم البياني هيبدأ يتجمّع مع الوقت (لسه محتاج نقطتين بيانات)."));
+      return wrap;
+    }
+    var ts = points.map(function (p) { return new Date(p.t).getTime(); });
+    var t0 = ts[0], t1 = ts[ts.length - 1];
+    var max = 1;
+    points.forEach(function (p) {
+      keys.forEach(function (k) { if ((p[k.id] || 0) > max) max = p[k.id]; });
+    });
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("width", "100%");
+    svg.setAttribute("height", "100%");
+    function X(t) { return PADL + (t1 === t0 ? 0 : ((t - t0) / (t1 - t0)) * (W - PADL - PADR)); }
+    function Y(v) { return PADT + (1 - v / max) * (H - PADT - PADB); }
+    // grid: 3 horizontal lines
+    for (var g = 1; g <= 3; g++) {
+      var gy = PADT + (g / 4) * (H - PADT - PADB);
+      var line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", PADL); line.setAttribute("x2", W - PADR);
+      line.setAttribute("y1", gy); line.setAttribute("y2", gy);
+      line.setAttribute("stroke", "rgba(0,0,0,.07)");
+      svg.appendChild(line);
+    }
+    keys.forEach(function (k) {
+      var d = points.map(function (p, i) {
+        return (i ? "L" : "M") + X(ts[i]).toFixed(1) + " " + Y(p[k.id] || 0).toFixed(1);
+      }).join(" ");
+      var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", d);
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", k.color);
+      path.setAttribute("stroke-width", k.width || 2);
+      path.setAttribute("stroke-linecap", "round");
+      path.setAttribute("stroke-linejoin", "round");
+      svg.appendChild(path);
+      // last point dot
+      var c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("cx", X(t1)); c.setAttribute("cy", Y(points[points.length - 1][k.id] || 0));
+      c.setAttribute("r", 2.6); c.setAttribute("fill", k.color);
+      svg.appendChild(c);
+    });
+    // axis labels
+    var lbl1 = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    lbl1.setAttribute("x", PADL); lbl1.setAttribute("y", H - 3);
+    lbl1.setAttribute("font-size", "9"); lbl1.setAttribute("fill", "rgba(0,0,0,.5)");
+    lbl1.textContent = fmtTime(points[0].t);
+    svg.appendChild(lbl1);
+    var lbl2 = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    lbl2.setAttribute("x", W - PADR); lbl2.setAttribute("y", H - 3);
+    lbl2.setAttribute("text-anchor", "end");
+    lbl2.setAttribute("font-size", "9"); lbl2.setAttribute("fill", "rgba(0,0,0,.5)");
+    lbl2.textContent = fmtTime(points[points.length - 1].t);
+    svg.appendChild(lbl2);
+    var lbl3 = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    lbl3.setAttribute("x", W - PADR); lbl3.setAttribute("y", PADT + 2);
+    lbl3.setAttribute("text-anchor", "end");
+    lbl3.setAttribute("font-size", "9"); lbl3.setAttribute("fill", "rgba(0,0,0,.5)");
+    lbl3.textContent = n(max);
+    svg.appendChild(lbl3);
+    wrap.appendChild(svg);
+    return wrap;
+  }
+
+  function legend(keys) {
+    var l = el("div", "a-legend");
+    keys.forEach(function (k) {
+      var it = el("span", "a-legend-i");
+      var dot = document.createElement("i");
+      dot.style.background = k.color;
+      it.appendChild(dot);
+      it.appendChild(document.createTextNode(k.label));
+      l.appendChild(it);
+    });
+    return l;
+  }
+
   function loaded() { return PLATFORMS.filter(function (p) { return data[p.id]; }); }
+
+  function statCard(items) {
+    var grid = el("div", "a-stats2");
+    items.forEach(function (it) {
+      var box = document.createElement("div");
+      box.appendChild(el("b", null, it[0]));
+      box.appendChild(el("small", null, it[1]));
+      grid.appendChild(box);
+    });
+    return grid;
+  }
 
   function overview(main) {
     var plats = loaded();
     var total = plats.reduce(function (a, p) { return a + sum(data[p.id]); }, 0);
     var allVideos = plats.reduce(function (a, p) { return a + data[p.id].videos.length; }, 0);
+    var allLikes = plats.reduce(function (a, p) {
+      return a + data[p.id].videos.reduce(function (x, v) { return x + (v.likes || 0); }, 0);
+    }, 0);
 
     var hero = el("section", "a-hero");
     hero.appendChild(el("p", "a-hero-l", "إجمالي المشاهدات"));
@@ -112,9 +230,7 @@
     PLATFORMS.forEach(function (p) {
       var t = el("a", "a-tile");
       t.href = "#/" + p.id;
-      var dot = el("span", "a-dot");
-      dot.style.background = p.color;
-      t.appendChild(dot);
+      t.appendChild(iconSpan(p.id, "a-tile-ic"));
       t.appendChild(el("span", "a-tile-n", data[p.id] ? n(sum(data[p.id])) : "—"));
       t.appendChild(el("span", "a-tile-l", p.name));
       var sharePct = data[p.id] && total ? Math.round((sum(data[p.id]) / total) * 100) + "% · " : "";
@@ -122,6 +238,40 @@
       tiles.appendChild(t);
     });
     main.appendChild(tiles);
+
+    // time-series chart
+    var pts = histPoints();
+    var chartCard = el("section", "a-card");
+    chartCard.appendChild(el("h2", null, "المشاهدات مع الوقت"));
+    var keys = [{ id: "total", label: "الإجمالي", color: "#0f766e", width: 2.6 }]
+      .concat(PLATFORMS.map(function (p) { return { id: p.id, label: p.name, color: p.color, width: 1.6 }; }));
+    chartCard.appendChild(lineChart(pts, keys));
+    chartCard.appendChild(legend(keys));
+    main.appendChild(chartCard);
+
+    // statistics
+    var gained = "—", pace = "—";
+    if (pts.length >= 2) {
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+      var firstToday = pts.filter(function (p) { return new Date(p.t) >= today; })[0];
+      var lastP = pts[pts.length - 1];
+      if (firstToday && lastP.total !== undefined) gained = "+" + n(Math.max(0, lastP.total - firstToday.total));
+      var hours = (new Date(lastP.t) - new Date(pts[0].t)) / 3600000;
+      if (hours >= 1 && lastP.total !== undefined) pace = "+" + n(Math.round((lastP.total - pts[0].total) / hours)) + "/ساعة";
+    }
+    var follows = plats.reduce(function (a, p) {
+      var d = data[p.id];
+      return a + (d.followers || 0) + (d.subscribers || 0);
+    }, 0);
+    var statsCard = el("section", "a-card");
+    statsCard.appendChild(el("h2", null, "إحصائيات"));
+    statsCard.appendChild(statCard([
+      [gained, "مشاهدات النهارده"],
+      [pace, "متوسط النمو"],
+      [n(allLikes), "إجمالي الإعجابات"],
+      [follows ? n(follows) : "—", "متابع ومشترك"]
+    ]));
+    main.appendChild(statsCard);
 
     var all = [];
     plats.forEach(function (p) { all = all.concat(data[p.id].videos); });
@@ -141,7 +291,8 @@
         var mid = el("span", "a-row-m");
         mid.appendChild(el("b", null, v.title));
         var owner = PLATFORMS.filter(function (p) { return data[p.id] && data[p.id].videos.indexOf(v) >= 0; })[0];
-        mid.appendChild(el("small", null, (owner ? owner.name : "") + " · " + fmtDate(v.published)));
+        var sub = el("small", null, (owner ? owner.name : "") + " · " + fmtDate(v.published));
+        mid.appendChild(sub);
         row.appendChild(mid);
         row.appendChild(el("span", "a-row-n", n(v.views)));
         card2.appendChild(row);
@@ -165,6 +316,9 @@
 
     var hero = el("section", "a-hero");
     hero.style.background = p.color;
+    var ic = el("p", "a-hero-ic");
+    ic.innerHTML = ICONS[p.id];
+    hero.appendChild(ic);
     hero.appendChild(el("p", "a-hero-l", p.name + " · ⁦" + p.handle + "⁩"));
     hero.appendChild(el("p", "a-hero-n", n(s)));
     hero.appendChild(el("p", "a-hero-s", "مشاهدة"));
@@ -180,8 +334,16 @@
     stats.appendChild(stat(String(d.videos.length), "فيديو"));
     stats.appendChild(stat(n(Math.round(s / Math.max(1, d.videos.length))), "متوسط الفيديو"));
     if (d.followers !== undefined && d.followers !== null) stats.appendChild(stat(n(d.followers), "متابع"));
+    else if (d.subscribers !== undefined && d.subscribers !== null) stats.appendChild(stat(n(d.subscribers), "مشترك"));
     else stats.appendChild(stat(n(likes), "إعجاب"));
     main.appendChild(stats);
+
+    // per-platform time chart
+    var pts = histPoints();
+    var chartCard = el("section", "a-card");
+    chartCard.appendChild(el("h2", null, p.name + " مع الوقت"));
+    chartCard.appendChild(lineChart(pts, [{ id: p.id, label: p.name, color: p.color, width: 2.4 }]));
+    main.appendChild(chartCard);
 
     var card = el("section", "a-card");
     card.appendChild(el("h2", null, "حسب يوم النشر"));
@@ -199,10 +361,7 @@
     main.appendChild(el("p", "a-foot", p.note + " آخر تحديث " + ago(d.updated) + "."));
   }
 
-  function route() {
-    var h = location.hash.replace(/^#/, "") || "/";
-    return h;
-  }
+  function route() { return location.hash.replace(/^#/, "") || "/"; }
 
   function render() {
     var main = document.getElementById("main");
@@ -225,7 +384,7 @@
     }
   }
 
-  function load(manual) {
+  function load() {
     var btn = document.getElementById("refresh");
     var lbl = document.getElementById("refresh-label");
     btn.disabled = true;
@@ -237,6 +396,12 @@
         .then(function (j) { data[p.id] = j; })
         .catch(function () { failed.push(p.name); });
     });
+    jobs.push(
+      fetch("data/history.json?ts=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("h"); return r.json(); })
+        .then(function (j) { history = j; })
+        .catch(function () { history = null; })
+    );
     return Promise.all(jobs).then(function () {
       lastLoad = new Date();
       btn.disabled = false;
@@ -245,10 +410,18 @@
     });
   }
 
-  document.getElementById("refresh").addEventListener("click", function () { load(true); });
+  // brand icons in the tab bar
+  document.querySelectorAll(".a-tabs a").forEach(function (a) {
+    var r = a.getAttribute("data-route");
+    var id = r === "/" ? "home" : r.slice(1);
+    var s = a.querySelector("span");
+    if (s && ICONS[id]) s.innerHTML = ICONS[id];
+  });
+
+  document.getElementById("refresh").addEventListener("click", function () { load(); });
   window.addEventListener("hashchange", render);
-  load(false);
-  setInterval(function () { load(false); }, REFRESH_MS);
+  load();
+  setInterval(load, REFRESH_MS);
   setInterval(render, 60000);
 
   if ("serviceWorker" in navigator) {

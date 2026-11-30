@@ -26,8 +26,9 @@ KEY = os.environ.get("YT_API_KEY", "").strip()
 if not KEY:
     sys.exit("YT_API_KEY not set")
 
-ch = get("/channels", {"part": "contentDetails", "id": CHANNEL_ID})
+ch = get("/channels", {"part": "contentDetails,statistics", "id": CHANNEL_ID})
 uploads = ch["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+subscribers = int(ch["items"][0].get("statistics", {}).get("subscriberCount", 0))
 
 items = []
 token = None
@@ -64,6 +65,7 @@ for it in items:
 
 out = {
     "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    "subscribers": subscribers,
     "videos": videos,
 }
 os.makedirs("data", exist_ok=True)

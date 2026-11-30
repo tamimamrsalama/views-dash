@@ -57,3 +57,16 @@ body { background: #e9e4dc; font-family: -apple-system, "Segoe UI", Tahoma, "Not
 .a-tabs a[aria-current="page"] { background: #e3f1ef; color: #0f766e; opacity: 1; font-weight: 700; }
 .a-err { border-radius: 14px; background: #fef2f2; color: #991b1b; font-size: 12px; padding: 10px 12px; text-align: center; }
 .a-main::-webkit-scrollbar { display: none; }
+.a-tile-ic { display: inline-flex; margin-bottom: 4px; }
+.a-hero-ic { display: flex; justify-content: center; margin-bottom: 4px !important; }
+.a-hero-ic svg { width: 30px; height: 30px; color: #fff; }
+.a-chart { width: 100%; height: 150px; }
+.a-chart svg { display: block; }
+.a-legend { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px; }
+.a-legend-i { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; opacity: .75; }
+.a-legend-i i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.a-stats2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.a-stats2 div { border-radius: 14px; background: #f6f3ee; padding: 12px 6px; text-align: center; display: flex; flex-direction: column; gap: 2px; }
+.a-stats2 b { font-size: 18px; font-weight: 800; direction: ltr; }
+.a-stats2 small { font-size: 11px; opacity: .6; }
+.a-tabs a span { display: inline-flex; }
