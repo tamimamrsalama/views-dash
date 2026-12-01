@@ -1,11 +1,29 @@
 {
- "updated": "2026-12-01T17:09:00+02:00",
+ "updated": "2026-12-01T19:09:00+02:00",
  "videos": [
+  {
+   "title": "Bismillah Reel (published without caption)",
+   "published": "2026-12-01T18:05:00+02:00",
+   "views": 265,
+   "viewers": 213,
+   "follows": 11,
+   "likes": 0,
+   "reactions": 0,
+   "comments": 0,
+   "shares": 1,
+   "saves": 0,
+   "views_3s": 88,
+   "avg_watch_sec": 7,
+   "watch_time_ms": 0,
+   "reach": null,
+   "views_1m": null,
+   "metrics_note": "New Reel; watch time is lagging at zero, and the engagement split may be unreliable."
+  },
   {
    "title": "Teta Reel (published without caption)",
    "published": "2026-12-01T12:23:00+02:00",
-   "views": 286,
-   "viewers": 250,
+   "views": 297,
+   "viewers": 257,
    "reactions": 0,
    "likes": 0,
    "comments": 0,
@@ -23,7 +41,7 @@
    "title": "Heiress 5 (published without caption)",
    "published": "2026-12-01T08:00:00+02:00",
    "url": "https://www.facebook.com/reel/1140026718933746",
-   "views": 451,
+   "views": 474,
    "viewers": 362,
    "reactions": 4,
    "likes": 4,
@@ -41,7 +59,7 @@
    "title": "Girl/grandfather Reel (published without caption)",
    "published": "2026-12-01T06:54:00+02:00",
    "url": "https://www.facebook.com/reel/1141803515422733",
-   "views": 352,
+   "views": 362,
    "likes": 4,
    "viewers": 293,
    "reactions": 4,
@@ -52,7 +70,7 @@
    "views_1m": null,
    "avg_watch_sec": 4,
    "reach": null,
-   "watch_time_ms": 1257560,
+   "watch_time_ms": 1282795,
    "follows": 4
   },
   {
@@ -93,7 +111,7 @@
   {
    "title": "الراجل لما يعيط قدام مراتو",
    "published": "2026-11-30T19:59:00+02:00",
-   "views": 671,
+   "views": 672,
    "reactions": 3,
    "comments": 0,
    "shares": 0,
@@ -105,12 +123,12 @@
    "avg_watch_sec": 5,
    "viewers": 544,
    "saves": 0,
-   "watch_time_ms": 2828863,
+   "watch_time_ms": 2830540,
    "follows": 3
   },
   {
    "title": "أصعب مسألة رياضة",
-   "views": 1019,
+   "views": 1021,
    "likes": 10,
    "published": "2026-11-30T16:29:00+02:00",
    "viewers": 776,
@@ -123,51 +141,51 @@
    "reach": null,
    "views_1m": null,
    "url": "https://www.facebook.com/reel/1140104202259331",
-   "watch_time_ms": 4778433,
+   "watch_time_ms": 4806529,
    "follows": 12
   },
   {
    "title": "ملح بحر في القاهرة",
-   "views": 6445,
+   "views": 6457,
    "likes": 28,
    "published": "2026-11-30T13:46:00+02:00",
-   "viewers": 4722,
+   "viewers": 4725,
    "reactions": 28,
    "comments": 1,
    "shares": 0,
    "saves": 1,
-   "views_3s": 3024,
+   "views_3s": 3030,
    "avg_watch_sec": 9,
    "reach": null,
    "views_1m": null,
    "url": "https://www.facebook.com/reel/1140964928839925",
    "follows": 30,
-   "watch_time_ms": 40551146
+   "watch_time_ms": 40628572
   },
   {
    "title": "إنتي اللي طبختي؟",
-   "views": 5580,
+   "views": 5588,
    "likes": 27,
    "published": "2026-11-30T08:07:00+02:00",
-   "viewers": 3945,
+   "viewers": 3951,
    "reactions": 27,
    "comments": 1,
    "shares": 0,
    "saves": 1,
-   "views_3s": 2339,
+   "views_3s": 2344,
    "avg_watch_sec": 7,
    "reach": null,
    "views_1m": null,
    "url": null,
    "follows": 29,
-   "watch_time_ms": 26068817
+   "watch_time_ms": 26155706
   },
   {
    "title": "الوريثة الجزء 3",
-   "views": 1131,
+   "views": 1132,
    "likes": 20,
    "published": "2026-11-30T08:00:00+02:00",
-   "viewers": 956,
+   "viewers": 958,
    "reactions": 20,
    "comments": 0,
    "shares": 0,
@@ -178,29 +196,29 @@
    "views_1m": null,
    "url": null,
    "follows": 20,
-   "watch_time_ms": 13062405
+   "watch_time_ms": 13063588
   },
   {
    "title": "قالها \"أي حاجة\"",
-   "views": 1350,
+   "views": 1354,
    "likes": 10,
    "published": "2026-11-30T05:00:00+02:00",
-   "viewers": 1016,
+   "viewers": 1019,
    "reactions": 10,
    "comments": 1,
    "shares": 0,
    "saves": 0,
-   "views_3s": 598,
+   "views_3s": 600,
    "avg_watch_sec": 6,
    "reach": null,
    "views_1m": null,
    "url": null,
    "follows": 11,
-   "watch_time_ms": 6423077
+   "watch_time_ms": 6449530
   },
   {
    "title": "سؤال بريء من طفل",
-   "views": 3872,
+   "views": 3873,
    "likes": 28,
    "published": "2026-11-29T22:22:00+02:00",
    "viewers": 2860,
@@ -214,7 +232,7 @@
    "views_1m": null,
    "url": "https://www.facebook.com/reel/1140324765570608",
    "follows": 31,
-   "watch_time_ms": 17086982
+   "watch_time_ms": 17090135
   },
   {
    "title": "الوريثة الجزء 2",
@@ -236,10 +254,10 @@
   },
   {
    "title": "الوريثة الجزء الأول",
-   "views": 1456,
+   "views": 1458,
    "likes": 29,
    "published": "2026-11-29T12:31:00+02:00",
-   "viewers": 1171,
+   "viewers": 1173,
    "reactions": 29,
    "comments": 0,
    "shares": 0,
@@ -250,7 +268,7 @@
    "views_1m": null,
    "url": null,
    "follows": 29,
-   "watch_time_ms": 13665839
+   "watch_time_ms": 13666732
   },
   {
    "title": "الحدود الهادية مع الأهل",
@@ -362,7 +380,7 @@
   },
   {
    "title": "ابنك بيعاند",
-   "views": 629,
+   "views": 633,
    "likes": 5,
    "published": "2026-11-24T23:39:00+02:00",
    "viewers": 346,
