@@ -1,77 +1,81 @@
 {
- "updated": "2026-12-01T21:13:00+02:00",
+ "updated": "2026-12-01T23:09:00+02:00",
  "videos": [
   {
    "title": "Bismillah Reel (published without caption)",
    "published": "2026-12-01T18:05:00+02:00",
-   "views": 312,
-   "viewers": 254,
+   "views": 353,
+   "viewers": 290,
    "follows": 0,
    "likes": 12,
    "reactions": 12,
    "comments": 0,
    "shares": 1,
    "saves": 0,
-   "views_3s": 99,
+   "views_3s": 108,
    "avg_watch_sec": 6,
-   "watch_time_ms": 1631828,
+   "watch_time_ms": 1771083,
    "reach": null,
    "views_1m": null,
-   "metrics_note": "Engagement split may be unreliable; a subsequent pull populated watch time."
+   "metrics_note": "Engagement split may be unreliable; a subsequent pull populated watch time.",
+   "net_interactions": 13
   },
   {
    "title": "Teta Reel (published without caption)",
    "published": "2026-12-01T12:23:00+02:00",
-   "views": 302,
-   "viewers": 264,
+   "views": 304,
+   "viewers": 272,
    "reactions": 0,
    "likes": 0,
    "comments": 0,
    "shares": 0,
    "saves": 0,
-   "views_3s": 88,
+   "views_3s": 89,
    "avg_watch_sec": 4,
-   "watch_time_ms": 1111594,
+   "watch_time_ms": 1124126,
    "follows": 0,
    "reach": null,
    "views_1m": null,
-   "metrics_note": "Initial metrics have populated since the prior read; 3-second views and watch time are now available, with zero engagement."
+   "metrics_note": "Initial metrics have populated since the prior read; 3-second views and watch time are now available, with zero engagement.",
+   "net_interactions": 0
   },
   {
    "title": "Heiress 5 (published without caption)",
    "published": "2026-12-01T08:00:00+02:00",
    "url": "https://www.facebook.com/reel/1140026718933746",
-   "views": 547,
-   "viewers": 431,
+   "views": 664,
+   "viewers": 534,
    "reactions": 5,
    "likes": 5,
    "comments": 0,
    "shares": 0,
    "saves": 0,
-   "views_3s": 228,
-   "avg_watch_sec": 15,
-   "watch_time_ms": 6795061,
+   "views_3s": 275,
+   "avg_watch_sec": 16,
+   "watch_time_ms": 8577863,
    "follows": 0,
    "reach": null,
-   "views_1m": null
+   "views_1m": null,
+   "net_interactions": 5
   },
   {
    "title": "Girl/grandfather Reel (published without caption)",
    "published": "2026-12-01T06:54:00+02:00",
    "url": "https://www.facebook.com/reel/1141803515422733",
-   "views": 369,
+   "views": 383,
    "likes": 4,
    "viewers": 305,
    "reactions": 4,
    "comments": 0,
    "shares": 0,
    "saves": 0,
-   "views_3s": 96,
+   "views_3s": 98,
    "views_1m": null,
    "avg_watch_sec": 4,
    "reach": null,
-   "watch_time_ms": 1294222,
-   "follows": 0
+   "watch_time_ms": 1314207,
+   "follows": 0,
+   "net_interactions": 4
   },
   {
    "title": "بيذاكر؟ والنت فصل بإيده",
@@ -89,24 +93,26 @@
    "views_1m": null,
    "likes": 3,
    "watch_time_ms": 1153426,
-   "follows": 0
+   "follows": 0,
+   "net_interactions": 3
   },
   {
    "title": "الوريثة الجزء 4",
    "published": "2026-11-30T20:00:00+02:00",
-   "views": 384,
+   "views": 385,
    "reactions": 5,
    "comments": 0,
    "shares": 0,
    "likes": 5,
    "reach": null,
    "views_1m": null,
-   "views_3s": 146,
+   "views_3s": 147,
    "avg_watch_sec": 11,
-   "viewers": 324,
+   "viewers": 326,
    "saves": 0,
-   "watch_time_ms": 3698621,
-   "follows": 0
+   "watch_time_ms": 3704118,
+   "follows": 0,
+   "net_interactions": 5
   },
   {
    "title": "الراجل لما يعيط قدام مراتو",
@@ -124,11 +130,12 @@
    "viewers": 546,
    "saves": 0,
    "watch_time_ms": 2832282,
-   "follows": 0
+   "follows": 0,
+   "net_interactions": 3
   },
   {
    "title": "أصعب مسألة رياضة",
-   "views": 1021,
+   "views": 1024,
    "likes": 10,
    "published": "2026-11-30T16:29:00+02:00",
    "viewers": 778,
@@ -141,12 +148,13 @@
    "reach": null,
    "views_1m": null,
    "url": "https://www.facebook.com/reel/1140104202259331",
-   "watch_time_ms": 4806529,
-   "follows": 0
+   "watch_time_ms": 4810051,
+   "follows": 0,
+   "net_interactions": 12
   },
   {
    "title": "ملح بحر في القاهرة",
-   "views": 6463,
+   "views": 6464,
    "likes": 28,
    "published": "2026-11-30T13:46:00+02:00",
    "viewers": 4730,
@@ -154,17 +162,18 @@
    "comments": 1,
    "shares": 0,
    "saves": 1,
-   "views_3s": 3034,
+   "views_3s": 3035,
    "avg_watch_sec": 9,
    "reach": null,
    "views_1m": null,
    "url": "https://www.facebook.com/reel/1140964928839925",
    "follows": 0,
-   "watch_time_ms": 40664010
+   "watch_time_ms": 40676138,
+   "net_interactions": 30
   },
   {
    "title": "إنتي اللي طبختي؟",
-   "views": 5588,
+   "views": 5592,
    "likes": 27,
    "published": "2026-11-30T08:07:00+02:00",
    "viewers": 3951,
@@ -178,11 +187,12 @@
    "views_1m": null,
    "url": null,
    "follows": 0,
-   "watch_time_ms": 26155706
+   "watch_time_ms": 26161068,
+   "net_interactions": 29
   },
   {
    "title": "الوريثة الجزء 3",
-   "views": 1137,
+   "views": 1138,
    "likes": 20,
    "published": "2026-11-30T08:00:00+02:00",
    "viewers": 959,
@@ -190,35 +200,37 @@
    "comments": 0,
    "shares": 0,
    "saves": 0,
-   "views_3s": 558,
+   "views_3s": 559,
    "avg_watch_sec": 14,
    "reach": null,
    "views_1m": null,
    "url": null,
    "follows": 0,
-   "watch_time_ms": 13080781
+   "watch_time_ms": 13085518,
+   "net_interactions": 20
   },
   {
    "title": "قالها \"أي حاجة\"",
-   "views": 1355,
+   "views": 1357,
    "likes": 10,
    "published": "2026-11-30T05:00:00+02:00",
-   "viewers": 1021,
+   "viewers": 1024,
    "reactions": 10,
    "comments": 1,
    "shares": 0,
    "saves": 0,
-   "views_3s": 601,
+   "views_3s": 603,
    "avg_watch_sec": 6,
    "reach": null,
    "views_1m": null,
    "url": null,
    "follows": 0,
-   "watch_time_ms": 6458674
+   "watch_time_ms": 6471346,
+   "net_interactions": 11
   },
   {
    "title": "سؤال بريء من طفل",
-   "views": 3876,
+   "views": 3880,
    "likes": 28,
    "published": "2026-11-29T22:22:00+02:00",
    "viewers": 2864,
@@ -226,13 +238,14 @@
    "comments": 1,
    "shares": 0,
    "saves": 2,
-   "views_3s": 1524,
+   "views_3s": 1526,
    "avg_watch_sec": 6,
    "reach": null,
    "views_1m": null,
    "url": "https://www.facebook.com/reel/1140324765570608",
    "follows": 0,
-   "watch_time_ms": 17107604
+   "watch_time_ms": 17123035,
+   "net_interactions": 31
   },
   {
    "title": "الوريثة الجزء 2",
@@ -250,14 +263,15 @@
    "views_1m": null,
    "url": null,
    "follows": 0,
-   "watch_time_ms": 2092273
+   "watch_time_ms": 2092273,
+   "net_interactions": 3
   },
   {
    "title": "الوريثة الجزء الأول",
-   "views": 1464,
+   "views": 1465,
    "likes": 29,
    "published": "2026-11-29T12:31:00+02:00",
-   "viewers": 1173,
+   "viewers": 1175,
    "reactions": 29,
    "comments": 0,
    "shares": 0,
@@ -268,7 +282,8 @@
    "views_1m": null,
    "url": null,
    "follows": 0,
-   "watch_time_ms": 13682437
+   "watch_time_ms": 13684527,
+   "net_interactions": 29
   },
   {
    "title": "الحدود الهادية مع الأهل",
@@ -286,7 +301,8 @@
    "views_1m": null,
    "url": null,
    "follows": 0,
-   "watch_time_ms": 1708898
+   "watch_time_ms": 1708898,
+   "net_interactions": 2
   },
   {
    "title": "سكوته مش قلة حب",
@@ -304,14 +320,15 @@
    "views_1m": null,
    "url": null,
    "follows": 0,
-   "watch_time_ms": 1000073
+   "watch_time_ms": 1000073,
+   "net_interactions": 4
   },
   {
    "title": "عارف يعني إيه أفوض أمري",
    "views": 335,
    "likes": 8,
    "published": "2026-11-26T09:03:00+02:00",
-   "viewers": 280,
+   "viewers": 281,
    "reactions": 8,
    "comments": 0,
    "shares": 0,
@@ -322,7 +339,8 @@
    "views_1m": null,
    "url": null,
    "follows": 0,
-   "watch_time_ms": 1403487
+   "watch_time_ms": 1403487,
+   "net_interactions": 8
   },
   {
    "title": "الخناق مش هو اللي بيبوظ الجواز",
@@ -340,7 +358,8 @@
    "views_1m": null,
    "url": null,
    "follows": 0,
-   "watch_time_ms": 907535
+   "watch_time_ms": 907535,
+   "net_interactions": 2
   },
   {
    "title": "الشغل الشريف مش بيعيب صاحبه",
@@ -358,7 +377,8 @@
    "views_1m": null,
    "url": null,
    "follows": 0,
-   "watch_time_ms": 7244835
+   "watch_time_ms": 7244835,
+   "net_interactions": 11
   },
   {
    "title": "وجودك جنب أولادك",
@@ -376,7 +396,8 @@
    "views_1m": null,
    "url": null,
    "follows": 0,
-   "watch_time_ms": 1232716
+   "watch_time_ms": 1232716,
+   "net_interactions": 1
   },
   {
    "title": "ابنك بيعاند",
@@ -404,20 +425,21 @@
   {
    "title": "اتهام | الجزء 1",
    "published": "2026-12-01T20:00:00+02:00",
-   "views": 80,
-   "viewers": 1,
+   "views": 247,
+   "viewers": 232,
    "follows": 0,
-   "likes": 0,
-   "reactions": 0,
+   "likes": 1,
+   "reactions": 1,
    "comments": 0,
    "shares": 0,
    "saves": 0,
    "views_3s": 1,
-   "avg_watch_sec": 7,
-   "watch_time_ms": 7077,
+   "avg_watch_sec": 5,
+   "watch_time_ms": 1086868,
    "reach": null,
    "views_1m": null,
-   "metrics_note": "Very early read; viewers may still be lagging."
+   "metrics_note": "Very early read; viewers may still be lagging and 3-second views remain low.",
+   "net_interactions": 1
   },
   {
    "title": "TikTok/YouTube links",
@@ -438,5 +460,6 @@
    "follows": 0,
    "watch_time_ms": null
   }
- ]
+ ],
+ "followers_note": "Last known rounded count; not available in the 2026-12-01 23:08 PM pull."
 }
