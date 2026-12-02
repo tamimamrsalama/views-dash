@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-02T17:20:00+02:00",
+ "updated": "2026-12-02T19:20:00+02:00",
  "videos": [
   {
    "title": "اتهام Reel (episode number not visible)",
    "published": "2026-12-02T08:00:00+02:00",
-   "views": 307,
-   "viewers": 280,
+   "views": 328,
+   "viewers": 301,
    "net_interactions": 3,
    "likes": 3,
    "reactions": 3,
@@ -23,8 +23,8 @@
   {
    "title": "Clip A Reel",
    "published": "2026-12-02T06:27:00+02:00",
-   "views": 334,
-   "viewers": 275,
+   "views": 351,
+   "viewers": 283,
    "net_interactions": 0,
    "likes": 0,
    "reactions": 0,
@@ -32,9 +32,9 @@
    "shares": 0,
    "saves": 0,
    "follows": 0,
-   "views_3s": 122,
+   "views_3s": 127,
    "avg_watch_sec": 8,
-   "watch_time_ms": 2223471,
+   "watch_time_ms": 2310633,
    "reach": null,
    "views_1m": null,
    "metrics_note": "New Reel; viewers and engagement may still be filling in."
@@ -50,7 +50,7 @@
    "comments": 0,
    "shares": 1,
    "saves": 0,
-   "views_3s": 144,
+   "views_3s": 145,
    "avg_watch_sec": 6,
    "watch_time_ms": 2290635,
    "reach": null,
@@ -82,7 +82,7 @@
    "published": "2026-12-01T08:00:00+02:00",
    "url": "https://www.facebook.com/reel/1140026718933746",
    "views": 830,
-   "viewers": 702,
+   "viewers": 703,
    "reactions": 7,
    "likes": 7,
    "comments": 0,
@@ -463,11 +463,11 @@
   {
    "title": "الفخ السعري Reel",
    "published": "2026-12-02T16:40:00+02:00",
-   "views": 23,
-   "viewers": 0,
-   "net_interactions": 0,
-   "likes": 0,
-   "reactions": 0,
+   "views": 119,
+   "viewers": 71,
+   "net_interactions": 1,
+   "likes": 1,
+   "reactions": 1,
    "comments": 0,
    "shares": 0,
    "saves": 0,
@@ -477,7 +477,7 @@
    "watch_time_ms": 0,
    "reach": null,
    "views_1m": null,
-   "metrics_note": "Very early read; zero viewers and watch-time may still be lagging."
+   "metrics_note": "Initial metrics; zero 3-second views and watch time may still be lagging."
   },
   {
    "title": "اتهام | الجزء 1",
