@@ -4331,6 +4331,16 @@
    "tiktok_followers": 150,
    "facebook_followers": 1800,
    "youtube_subscribers": 15
+  },
+  {
+   "t": "2026-12-02T13:21:25+00:00",
+   "tiktok": 13243,
+   "youtube": 3777,
+   "facebook": 27756,
+   "total": 44776,
+   "tiktok_followers": 150,
+   "facebook_followers": 1800,
+   "youtube_subscribers": 15
   }
  ]
 }
