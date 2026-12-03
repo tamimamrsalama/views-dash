@@ -1330,7 +1330,85 @@
     hero.appendChild(el("p", "a-hero-s", "أنماط من أرقامك. اللي عينته صغيرة متعلّم عليه «مؤشر أولي»."));
     main.appendChild(hero);
     if (!loaded().length) { main.appendChild(el("p", "a-err", "لسه بيحمّل…")); return; }
-    engagementCard(main); heatmapCard(main); calendarCard(main); donutCard(main); clockCard(main); raceCard(main); funnelCard(main); ratioCard(main); wordsCard(main); sameStoryCard(main); styleCard(main); curvesCard(main);
+    nextPostCard(main); engagementCard(main); heatmapCard(main); calendarCard(main); donutCard(main); clockCard(main); raceCard(main); funnelCard(main); ratioCard(main); wordsCard(main); sameStoryCard(main); styleCard(main); curvesCard(main);
+  }
+
+  /* ---- "what to post next": formats, title patterns, best band (real data only) ---- */
+  function nextPostCard(main) {
+    var card = el("section", "a-card");
+    card.appendChild(el("h2", null, "إيه اللي تنزله الجاي "));
+    insTag(card.firstChild, "مؤشر أولي");
+    var now = Date.now();
+    var rows = validVids().map(function (x) {
+      var ageH = (now - new Date(x.v.published).getTime()) / 3600000;
+      if (!(ageH >= 24)) return null;
+      return { raw: x.v.title || "", vpd: (x.v.views || 0) / (ageH / 24), h: new Date(x.v.published).getHours() };
+    }).filter(function (r) { return !!r; });
+    if (rows.length < 5) {
+      card.appendChild(el("p", "a-note", "لسه معظم الفيديوهات عندها أقل من يوم قراءات. أول ما يعدّي يوم على فيديوهات كفاية، الترشيحات هتظهر هنا."));
+      main.appendChild(card); return;
+    }
+    function med(a) { if (!a.length) return 0; var s = a.slice().sort(function (x, y) { return x - y; }); var m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+    function fmtOf(t) {
+      if (t.indexOf("الوريثة") !== -1) return "مسلسل الوريثة";
+      if (t.indexOf("اتهام") !== -1) return "مسلسل اتهام";
+      if (t.indexOf("يوم عادي") !== -1 || t.indexOf("يوم_عادي") !== -1) return "كوميديا يوم عادي";
+      return "محتوى تاني";
+    }
+    var fmts = {};
+    rows.forEach(function (r) { var f = fmtOf(r.raw); (fmts[f] = fmts[f] || []).push(r.vpd); });
+    var fl = Object.keys(fmts).map(function (k) { return { k: k, n: fmts[k].length, m: med(fmts[k]) }; }).sort(function (a, b) { return b.m - a.m; });
+    card.appendChild(el("h3", null, "الأنواع اللي بتجيب مشاهدات (وسيط مشاهدات/يوم)"));
+    var mxF = fl.length ? fl[0].m : 1;
+    fl.forEach(function (f, i) {
+      var row = el("div", "a-row");
+      row.appendChild(el("span", "a-row-n", (i + 1) + "."));
+      var m = el("span", "a-row-m"); m.appendChild(el("b", null, f.k));
+      m.appendChild(el("small", null, f.n + " فيديو"));
+      row.appendChild(m);
+      var nm = el("span", "a-row-n2"); nm.appendChild(el("b", null, n(Math.round(f.m)) + "/يوم"));
+      var bar = el("span", "a-cmp-bar a-goalbar"); var fi = document.createElement("i");
+      fi.style.width = Math.max(3, Math.round(f.m / mxF * 100)) + "%"; fi.style.background = "#7c3aed"; bar.appendChild(fi);
+      nm.appendChild(bar); row.appendChild(nm);
+      card.appendChild(row);
+    });
+    var pats = [
+      ["جزء من مسلسل", function (t) { return t.indexOf("الوريثة") !== -1 || t.indexOf("اتهام") !== -1 || t.indexOf("الجزء") !== -1; }],
+      ["عنوان فيه سؤال", function (t) { return t.indexOf("؟") !== -1 || t.indexOf("?") !== -1; }],
+      ["عنوان فيه إيموجي", function (t) { return /[\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2B50]/u.test(t); }]
+    ];
+    card.appendChild(el("h3", null, "شكل العنوان"));
+    pats.forEach(function (pt) {
+      var yes = [], no = [];
+      rows.forEach(function (r) { (pt[1](r.raw) ? yes : no).push(r.vpd); });
+      if (yes.length < 2 || no.length < 2) return;
+      var line = el("div", "a-tip"); line.appendChild(el("span", "a-tip-dot"));
+      var b = el("span", null);
+      b.textContent = pt[0] + ": وسيط " + n(Math.round(med(yes))) + "/يوم (" + yes.length + " فيديو) مقابل " + n(Math.round(med(no))) + "/يوم للباقي. ";
+      if (med(yes) > med(no)) b.appendChild(el("span", "a-tag", "أعلى"));
+      line.appendChild(b); card.appendChild(line);
+    });
+    var bands = [[], [], [], []];
+    rows.forEach(function (r) { bands[bandIdx(r.h)].push(r.vpd); });
+    var bl = bands.map(function (a, i) { return { i: i, n: a.length, m: med(a) }; }).filter(function (b) { return b.n >= 2; }).sort(function (a, b) { return b.m - a.m; });
+    if (bl.length) {
+      card.appendChild(el("h3", null, "أحسن وقت للنشر حتى دلوقتي"));
+      bl.forEach(function (b) {
+        var row = el("div", "a-row");
+        var m = el("span", "a-row-m"); m.appendChild(el("b", null, BANDS[b.i])); m.appendChild(el("small", null, b.n + " فيديو")); row.appendChild(m);
+        row.appendChild(el("span", "a-row-n2", n(Math.round(b.m)) + "/يوم"));
+        card.appendChild(row);
+      });
+    }
+    if (fl.length && fl[0].n >= 2) {
+      var line2 = el("div", "a-tip"); line2.appendChild(el("span", "a-tip-dot"));
+      var b2 = el("span", null);
+      b2.textContent = "الخلاصة من أرقامك: «" + fl[0].k + "» جايب أعلى وسيط (" + n(Math.round(fl[0].m)) + " مشاهدة/يوم)، فالجاي منه هو أقوى مرشّح للنشر الجاي. ";
+      b2.appendChild(el("span", "a-tag", "من أرقامك"));
+      line2.appendChild(b2); card.appendChild(line2);
+    }
+    card.appendChild(el("p", "a-note", "بنحسب وسيط مشاهدات/يوم للفيديوهات اللي عدّى عليها يوم أو أكتر بس (" + rows.length + " فيديو)، عشان منقارنش فيديو ساعاته قليلة بفيديو قديم. العينة لسه صغيرة، والترتيب ممكن يتغير مع قراءات أكتر."));
+    main.appendChild(card);
   }
 
   /* ---- "اليوم" tab: weekly goal, daily summary, schedule, comments ---- */
