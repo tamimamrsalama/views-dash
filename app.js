@@ -1364,7 +1364,9 @@
       var row = el("div", "a-row");
       row.appendChild(el("span", "a-row-n", (i + 1) + "."));
       var m = el("span", "a-row-m"); m.appendChild(el("b", null, f.k));
-      m.appendChild(el("small", null, f.n + " فيديو"));
+      var sub = el("small", null, f.n + " فيديو ");
+      if (f.n < 3) sub.appendChild(el("span", "a-tag", "عينة صغيرة"));
+      m.appendChild(sub);
       row.appendChild(m);
       var nm = el("span", "a-row-n2"); nm.appendChild(el("b", null, n(Math.round(f.m)) + "/يوم"));
       var bar = el("span", "a-cmp-bar a-goalbar"); var fi = document.createElement("i");
@@ -1400,10 +1402,11 @@
         card.appendChild(row);
       });
     }
-    if (fl.length && fl[0].n >= 2) {
+    var win = fl.filter(function (f) { return f.n >= 3; })[0];
+    if (win) {
       var line2 = el("div", "a-tip"); line2.appendChild(el("span", "a-tip-dot"));
       var b2 = el("span", null);
-      b2.textContent = "الخلاصة من أرقامك: «" + fl[0].k + "» جايب أعلى وسيط (" + n(Math.round(fl[0].m)) + " مشاهدة/يوم)، فالجاي منه هو أقوى مرشّح للنشر الجاي. ";
+      b2.textContent = "الخلاصة من أرقامك: «" + win.k + "» جايب أعلى وسيط (" + n(Math.round(win.m)) + " مشاهدة/يوم من " + win.n + " فيديو)، فالجاي منه هو أقوى مرشّح للنشر الجاي. ";
       b2.appendChild(el("span", "a-tag", "من أرقامك"));
       line2.appendChild(b2); card.appendChild(line2);
     }
