@@ -1,0 +1,6 @@
+.a-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.a-chip { border: 0; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 12px; background: rgba(0,0,0,.06); cursor: pointer; }
+.a-chip.on { background: #0f766e; color: #fff; }
+.a-arch { cursor: pointer; }
+.a-arch-d { padding: 6px 4px 10px; background: rgba(0,0,0,.03); border-radius: 10px; }
+.a-arch-r { margin: 4px 8px; font-size: 12px; direction: rtl; word-break: break-word; }
