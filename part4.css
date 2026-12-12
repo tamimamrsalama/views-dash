@@ -1,0 +1,23 @@
+.a-hero-ic svg { width: 30px; height: 30px; color: #fff; }
+.a-chart { width: 100%; }
+.a-chart svg { display: block; width: 100%; height: auto; }
+.a-legend { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px; }
+.a-legend-i { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; opacity: .75; }
+.a-legend-i i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.a-stats2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.a-stats2 div { border-radius: 14px; background: #f6f3ee; padding: 12px 6px; text-align: center; display: flex; flex-direction: column; gap: 2px; }
+.a-stats2 b { font-size: 18px; font-weight: 800; direction: ltr; }
+.a-stats2 small { font-size: 11px; opacity: .6; }
+.a-tabs a span { display: inline-flex; }
+
+.a-legend-lg { gap: 14px; margin-top: 12px; }
+.a-legend-lg .a-legend-i { gap: 7px; font-size: 14px; opacity: 1; font-weight: 600; }
+.a-legend-chip { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.a-legend-chip svg { width: 15px; height: 15px; }
+
+.a-chipic { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.a-chipic svg { width: 15px; height: 15px; }
+.a-row-n2 { display: flex; flex-direction: column; align-items: flex-end; flex: none; }
+.a-row-n2 small { opacity: .6; font-size: 10px; }
+.a-tip { display: flex; gap: 8px; align-items: flex-start; padding: 9px 0; border-top: 1px dashed rgba(0,0,0,.08); font-size: 14px; line-height: 1.7; }
+.a-tip-dot { width: 7px; height: 7px; border-radius: 50%; background: #0f766e; flex: none; margin-top: 8px; }
