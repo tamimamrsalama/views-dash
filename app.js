@@ -42,6 +42,11 @@
     if (h < 24) return "من " + h + (h === 1 ? " ساعة" : h === 2 ? " ساعتين" : " ساعات");
     return "من " + Math.floor(h / 24) + " يوم";
   }
+  function snapshotLabel(iso) {
+    var date = new Date(iso);
+    var when = date.toLocaleString("ar-EG", { timeZone: "Africa/Cairo", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    return "لقطة " + when + " بتوقيت القاهرة · عمرها " + ago(iso);
+  }
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -441,6 +446,12 @@
       tiles.appendChild(t);
     });
     main.appendChild(tiles);
+    if (data.tiktok && data.tiktok.updated) {
+      var tiktokAge = (Date.now() - new Date(data.tiktok.updated).getTime()) / 60000;
+      var ageNote = el("p", "a-snapshot" + (tiktokAge > 60 ? " is-stale" : ""), "تيك توك: " + snapshotLabel(data.tiktok.updated));
+      ageNote.setAttribute("data-tiktok-snapshot", "true");
+      main.appendChild(ageNote);
+    }
 
     milestoneCard(main);
 
@@ -528,6 +539,12 @@
     var hn2 = el("p", "a-hero-n", n(s)); hn2.setAttribute("data-live", "p-" + p.id); hn2.setAttribute("data-val", s); hero.appendChild(hn2);
     hero.appendChild(el("p", "a-hero-s", "مشاهدة"));
     main.appendChild(hero);
+    if (p.id === "tiktok" && d.updated) {
+      var tiktokAge = (Date.now() - new Date(d.updated).getTime()) / 60000;
+      var ageNote = el("p", "a-snapshot" + (tiktokAge > 60 ? " is-stale" : ""), "أرقام تيك توك · " + snapshotLabel(d.updated));
+      ageNote.setAttribute("data-tiktok-snapshot", "true");
+      main.appendChild(ageNote);
+    }
 
     var stats = el("div", "a-stats");
     function stat(val, label) {
