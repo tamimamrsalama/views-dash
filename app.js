@@ -26,9 +26,14 @@
 
   function n(x) { return Number(x || 0).toLocaleString("en-US"); }
   function sum(p) { return p.videos.reduce(function (a, v) { return a + (v.views || 0); }, 0); }
-  function dayOf(iso) { return new Date(iso).getDate(); }
+  function validDate(iso) { return !!iso && Number.isFinite(new Date(iso).getTime()); }
+  function dayOf(iso) { return validDate(iso) ? new Date(iso).getDate() : null; }
   function fmtDate(iso) {
+    if (!validDate(iso)) return "تاريخ غير معروف";
     return new Date(iso).toLocaleDateString("ar-EG", { day: "numeric", month: "long" });
+  }
+  function fmtVideoDate(video) {
+    return (video.date_approximate ? "تقريبًا " : "") + fmtDate(video.published);
   }
   function fmtTime(iso) {
     return new Date(iso).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
@@ -63,7 +68,9 @@
   function byDay(videos) {
     var m = {};
     videos.forEach(function (v) {
+      // Undated posts remain in headline totals and video lists, but cannot be grouped by publish day.
       var d = dayOf(v.published);
+      if (d === null) return;
       m[d] = (m[d] || 0) + (v.views || 0);
     });
     return Object.keys(m).map(function (k) { return { day: Number(k), views: m[k] }; })
@@ -72,6 +79,10 @@
 
   function columns(days, tint) {
     var wrap = el("div", "a-cols");
+    if (!days.length) {
+      wrap.appendChild(el("p", "a-note", "لا توجد تواريخ نشر معروفة لعرضها."));
+      return wrap;
+    }
     wrap.style.gridTemplateColumns = "repeat(" + days.length + ", 1fr)";
     var max = Math.max.apply(null, days.map(function (d) { return d.views; }).concat([1]));
     days.forEach(function (d) {
@@ -104,7 +115,7 @@
       i.style.background = tint;
       track.appendChild(i);
       vb.appendChild(track);
-      var sub = fmtDate(v.published);
+      var sub = fmtVideoDate(v);
       if (v.likes !== undefined && v.likes !== null) sub += " · " + n(v.likes) + " إعجاب";
       vb.appendChild(el("small", null, sub));
       wrap.appendChild(vb);
@@ -623,7 +634,7 @@
     sub.innerHTML = '<i class="a-live"></i>مباشر · اتحدّث من ' + s + ' ثانية';
   }
   function cumulativeCard(main) {
-    var all = allVids();
+    var all = allVids().filter(function (x) { return validDate(x.v.published); });
     if (!all.length) return;
     var days = {};
     all.forEach(function (x) {
@@ -802,7 +813,9 @@
 
   /* ---- insights tab: heatmap, same story, title style, per-clip curves ---- */
   function validVids() {
-    return allVids().filter(function (x) { return new Date(x.v.published) <= new Date(Date.now() + 86400000); });
+    return allVids().filter(function (x) {
+      return validDate(x.v.published) && new Date(x.v.published) <= new Date(Date.now() + 86400000);
+    });
   }
   function bandIdx(h) { return h < 6 ? 0 : h < 12 ? 1 : h < 17 ? 2 : 3; }
   var BANDS = ["الفجر", "الصبح", "الضهر", "بالليل"];
