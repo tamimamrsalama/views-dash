@@ -17,4 +17,3 @@ body { background: #e9e4dc; font-family: -apple-system, "Segoe UI", Tahoma, "Not
 .a-share { display: flex; gap: 3px; height: 8px; margin-top: 14px; border-radius: 99px; overflow: hidden; background: rgba(255,255,255,.2); }
 .a-share i { display: block; min-width: 4px; }
 .a-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.a-tile { display: flex; flex-direction: column; align-items: center
